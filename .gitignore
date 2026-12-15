@@ -4,3 +4,6 @@
 # Python 编译产物
 __pycache__/
 *.pyc
+
+# archify 偶发落进 diagram/ 的收据（含本机路径，永不入库）
+diagram/*.json

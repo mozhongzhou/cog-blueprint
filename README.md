@@ -47,7 +47,7 @@
 - `skills/` — 起步技能包：4 个纪律 skill（记忆门控、能力首查、文档先行、蜂群派工），拷进 profile 即装
 - `examples/` — **两个完整案例**：`zhibi/`（虚构实例，看跨领域怎么改）与 `real-cog/`（真实参考实例脱敏版，看原始出处长什么样）。每个都是三问→域枚举→卡型→示例卡→记忆引导词→决策留痕→任务契约→验收记录全链条贯通
 - `scripts/privacy_scan.py` — 隐私发布门禁（公开版，不含私人词表）
-- `diagram/` — 可点击展开的交互式架构图（`cog-loop` 技术循环总览下钻 5 张详情；`cog-method` **方法论总流程**——抽象思想的流程图）
+- `diagram/` — 交互式图件家族，**五型齐配**：workflow（`cog-method` 方法论流程 · `cog-loop` 技术循环）、architecture（`cog-system` 系统架构总图 · `cog-hindsight`/`cog-obsidian`/`cog-capability`/`cog-governance`/`cog-runtime` 五张组件详情）、sequence（`cog-sequence` 一次任务的时序）、dataflow（`cog-dataflow` 数据流）、lifecycle（`cog-lifecycle` 认知生命周期）。`cog-system`、`cog-loop` 的节点可点开组件详情
 
 ## 现役插槽实现（可换，不锁死）
 

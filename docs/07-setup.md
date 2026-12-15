@@ -1,6 +1,7 @@
 # 从零搭建指南
 
 按七步把认知系统搭起来。每步给可复制的配置。
+配置成品（不用手打）见 `templates/config/`：config.yaml 模板、hindsight 配置模板、bank 模板（含可直接抄的引导词）。装完用 `docs/08-replication.md` 验收。
 路径占位符约定：
 
 - `~/cog` = Hermes 的 profile 目录。即 `~/.hermes/profiles/<profile-name>/`。按你的 profile 名替换。

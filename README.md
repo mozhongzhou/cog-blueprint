@@ -31,7 +31,11 @@ COG（Cognitive Co-Evolution System）用四个组件正面解决它们：
 - `docs/05-runtime.md` — 双运行时：任务判别、Task Contract、蜂群派工
 - `docs/06-governance.md` — 文档治理：分层、文档先行、决策日志、三问检查单
 - `docs/07-setup.md` — 从零搭建：每一步的配置文件与目录结构
-- `templates/` — 可直接套用的模板（身份宪法、决策流水、Task Contract、工人简报）
+- `docs/08-replication.md` — 复刻验收清单：十条可验证判据
+- `templates/` — 可直接套用的模板（身份宪法、决策日志、Task Contract、工人简报）
+- `templates/SOUL.sample.md` — 填好的虚构样例（看"填完长什么样"）
+- `templates/config/` — 配置成品：config.yaml、Hindsight 配置与 bank 模板（复制-填空-启动）
+- `skills/` — 起步技能包：4 个纪律 skill（记忆门控、能力首查、文档先行、蜂群派工），拷进 profile 即装
 - `scripts/privacy_scan.py` — 隐私发布门禁（公开版，不含私人词表）
 - `diagram/` — 可点击展开的交互式架构图
 

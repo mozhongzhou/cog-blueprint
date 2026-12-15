@@ -1,8 +1,11 @@
 # License
 
-本仓库采用双许可：
+本仓库采用双许可（按目录划分）：
 
-## MIT License（适用于 templates/ 与 scripts/）
+- **MIT**：`templates/`、`scripts/`、`skills/`
+- **CC-BY-4.0**：`docs/`、`README.md`、`AGENT.md`、`CONTRIBUTING.md`、`examples/`、`diagram/`
+
+## MIT License（适用于 templates/、scripts/、skills/）
 
 Copyright (c) 2026 cog-blueprint contributors
 
@@ -24,10 +27,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Creative Commons Attribution 4.0 International（适用于 docs/ 与 README.md）
+## Creative Commons Attribution 4.0 International（适用于 docs/、README.md、AGENT.md、CONTRIBUTING.md、examples/、diagram/）
 
 You are free to share and adapt this material for any purpose, even
 commercially, provided you give appropriate credit, provide a link to the
 license, and indicate if changes were made.
 
 Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+## 第三方资产说明
+
+- `diagram/` 下的 HTML 内嵌了第三方字体与图标（如 JetBrains Mono、Simple Icons 等），其许可与出处见每个 HTML 内嵌的 `archify-software-notices` 数据块（含 Apache-2.0、OFL 等原文本）。
+- 图件由 Archify 生成（https://archify.si/zh），详情见 `README.md` 致谢节。

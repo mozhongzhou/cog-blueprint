@@ -103,7 +103,13 @@ A：方法论仓库不自带传播。价值兑现靠精准分发：把单个机�
 
 ## 许可
 
-- `docs/`、`README.md`：[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
-- `templates/`、`scripts/`：MIT（见 `LICENSE.md`）
+- `docs/`、`README.md`、`AGENT.md`、`CONTRIBUTING.md`、`examples/`、`diagram/`：[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
+- `templates/`、`scripts/`、`skills/`：MIT（见 `LICENSE.md`）
+- `diagram/` 内嵌第三方字体与图标的许可见各 HTML 内嵌的 notices 数据块（说明见 `LICENSE.md`）
 
 欢迎贡献，规则见 `CONTRIBUTING.md`。
+
+## 致谢
+
+- 图件借助 [Archify](https://archify.si/zh) 生成，感谢开源。
+- 感谢 [Hermes Agent](https://github.com/NousResearch/hermes-agent)、[Hindsight](https://github.com/hindsight-ai)、[Obsidian](https://obsidian.md) 等开源与免费工具——它们作为现役插槽实现验证了这套方法。

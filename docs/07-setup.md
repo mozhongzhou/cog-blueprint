@@ -53,6 +53,9 @@
 
 ## 步骤 2：装 Hindsight（过程记忆）
 
+官方仓库：https://github.com/hindsightai/hindsight ｜ 文档：https://hindsight.ai/oss
+（项目原属 Vectorize，更名 Hindsight AI 后仓库迁到 hindsightai 组织、镜像迁到 images.hindsight.ai。）
+
 Hindsight 是记忆服务。一个容器同时提供两样：
 
 - 记忆 API：默认 `http://localhost:8888`。读写记忆走这里。
@@ -65,7 +68,7 @@ Hindsight 是记忆服务。一个容器同时提供两样：
 ```yaml
 services:
   hindsight:
-    image: ghcr.io/vectorize-io/hindsight:<version>
+    image: images.hindsight.ai/hindsight:<version>
     restart: always
     ports:
       - "8888:8888"   # 记忆 API

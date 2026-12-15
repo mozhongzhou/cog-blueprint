@@ -47,14 +47,68 @@
 - `skills/` — 起步技能包：4 个纪律 skill（记忆门控、能力首查、文档先行、蜂群派工），拷进 profile 即装
 - `examples/` — **两个完整案例**：`zhibi/`（虚构实例，看跨领域怎么改）与 `real-cog/`（真实参考实例脱敏版，看原始出处长什么样）。每个都是三问→域枚举→卡型→示例卡→记忆引导词→决策留痕→任务契约→验收记录全链条贯通
 - `scripts/privacy_scan.py` — 隐私发布门禁（公开版，不含私人词表）
-- `diagram/` — 交互式图件家族，**五型齐配**：workflow（`cog-method` 方法论流程 · `cog-loop` 技术循环）、architecture（`cog-system` 系统架构总图 · `cog-hindsight`/`cog-obsidian`/`cog-capability`/`cog-governance`/`cog-runtime` 五张组件详情）、sequence（`cog-sequence` 一次任务的时序）、dataflow（`cog-dataflow` 数据流）、lifecycle（`cog-lifecycle` 认知生命周期）。`cog-system`、`cog-loop` 的节点可点开组件详情
+- `diagram/` — 交互式图件家族，**五型齐配**：workflow（`cog-method` 方法论流程 · `cog-loop` 技术循环）、architecture（`cog-system` 系统架构总图 · `cog-hindsight`/`cog-obsidian`/`cog-capability`/`cog-governance`/`cog-runtime` 五张组件详情）、sequence（`cog-sequence` 一次任务的时序）、dataflow（`cog-dataflow` 数据流）、lifecycle（`cog-lifecycle` 认知生命周期）。`cog-system`、`cog-loop` 的节点可点开组件详情。静态预览图在 `diagram/preview/`，已直接嵌入下一节
+- `diagram/preview/` — 十一张图件的静态截图（PNG），供 README 直接展示
+
+## 图件预览
+
+图件由 [Archify](https://archify.si/zh) 生成（感谢开源）。交互式 HTML 在 `diagram/`，浏览器打开可切换主题/导出/点节点下钻；下方为对应静态截图。
+
+### 方法论总流程（workflow）
+
+![方法论总流程：抽象思想怎么流起来](diagram/preview/cog-method.png)
+
+### 系统架构总图（architecture）
+
+![系统架构总图：认知系统](diagram/preview/cog-system.png)
+
+### 一次任务的时序（sequence）
+
+![一次任务的时序：从消息到沉淀](diagram/preview/cog-sequence.png)
+
+### 数据流（dataflow）
+
+![认知伙伴数据流](diagram/preview/cog-dataflow.png)
+
+### 认知生命周期（lifecycle）
+
+![认知生命周期：从经历到演化轨迹](diagram/preview/cog-lifecycle.png)
+
+<details>
+<summary>展开：技术循环总览 + 五张组件详情（6 张预览）</summary>
+
+### 技术循环总览（workflow）
+
+![认知伙伴每回合循环总览](diagram/preview/cog-loop.png)
+
+### 记忆层详情（architecture）
+
+![Hindsight 过程记忆详情](diagram/preview/cog-hindsight.png)
+
+### 知识层详情（architecture）
+
+![Obsidian 结论知识详情](diagram/preview/cog-obsidian.png)
+
+### 能力层详情（architecture）
+
+![能力层 skill / tool / MCP 详情](diagram/preview/cog-capability.png)
+
+### 治理层详情（architecture）
+
+![文档治理分层与流程详情](diagram/preview/cog-governance.png)
+
+### 运行时详情（architecture）
+
+![双运行时与蜂群详情](diagram/preview/cog-runtime.png)
+
+</details>
 
 ## 现役插槽实现（可换，不锁死）
 
 本方案建立在四个插槽上。以下是各插槽的现役实现——它们是**参考选型，不是依赖**：
 
 - [Hermes Agent](https://github.com/NousResearch/hermes-agent) — 执行层插槽（会话、工具调度、技能系统、子代理派工）
-- [Hindsight](https://github.com/hindsight-ai) — 记忆层插槽（过程记忆后端：写入/检索/综合三接口）
+- [Hindsight](https://github.com/hindsightai/hindsight) — 记忆层插槽（过程记忆后端：写入/检索/综合三接口）
 - [Obsidian](https://obsidian.md) — 知识层插槽（本质是知识渲染器：读 markdown 与双链，出关系图）
 - 搜索与抓取后端（如 firecrawl · ddgs · web-search MCP）— 感知层插槽（外部信息获取：搜索、抓取、阅读；产物不自动入库，先由主体判断价值）
 
@@ -112,4 +166,4 @@ A：方法论仓库不自带传播。价值兑现靠精准分发：把单个机�
 ## 致谢
 
 - 图件借助 [Archify](https://archify.si/zh) 生成，感谢开源。
-- 感谢 [Hermes Agent](https://github.com/NousResearch/hermes-agent)、[Hindsight](https://github.com/hindsight-ai)、[Obsidian](https://obsidian.md) 等开源与免费工具——它们作为现役插槽实现验证了这套方法。
+- 感谢 [Hermes Agent](https://github.com/NousResearch/hermes-agent)、[Hindsight](https://github.com/hindsightai/hindsight)、[Obsidian](https://obsidian.md) 等开源与免费工具——它们作为现役插槽实现验证了这套方法。

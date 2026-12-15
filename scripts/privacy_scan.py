@@ -9,7 +9,7 @@
     2. 真值词表（私有，不入库）：真实姓名、昵称、域名、内部编号等。
        用 --wordlist 指定，或设环境变量 COG_PRIVACY_WORDLIST。
 
-扫描面：文件正文；--git 时加扫提交的 author / email / 提交信息。
+扫描面：文本文件正文（跳过二进制资产）；--git 时加扫提交的 author / email / 提交信息。
 命中即退出码 1。只报文件、行号与命中类型，不回显凭据原值。
 """
 import argparse
@@ -89,9 +89,12 @@ def main():
         for fn in files:
             p = os.path.join(root, fn)
             try:
-                text = open(p, encoding="utf-8", errors="replace").read()
+                raw = open(p, "rb").read()
             except OSError:
                 continue
+            if b"\x00" in raw[:8192]:
+                continue  # 二进制资产（图片/字体等）不做文本扫描
+            text = raw.decode("utf-8", errors="replace")
             hits = scan_text(text, terms)
             for ln, kind, ctx in hits:
                 print(f"{os.path.relpath(p, args.target)}:{ln}: [{kind}] {ctx}")

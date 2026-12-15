@@ -5,5 +5,9 @@
 __pycache__/
 *.pyc
 
+# 密钥文件永不入库
+.env
+.env.*
+
 # archify 偶发落进 diagram/ 的收据（含本机路径，永不入库）
 diagram/*.json

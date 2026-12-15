@@ -56,6 +56,7 @@
 - [Hermes Agent](https://github.com/NousResearch/hermes-agent) — 执行层插槽（会话、工具调度、技能系统、子代理派工）
 - [Hindsight](https://github.com/hindsight-ai) — 记忆层插槽（过程记忆后端：写入/检索/综合三接口）
 - [Obsidian](https://obsidian.md) — 知识层插槽（本质是知识渲染器：读 markdown 与双链，出关系图）
+- 搜索与抓取后端（如 firecrawl · ddgs · web-search MCP）— 感知层插槽（外部信息获取：搜索、抓取、阅读；产物不自动入库，先由主体判断价值）
 
 换成别的组件，机制照转：知识库就是文件夹（换渲染器零损耗），记忆可全量导出。各插槽的契约与换件步骤见 `docs/00-core-ideas.md` §三。
 本蓝图不重复这些工具的官方文档。它给出的是**把组件组织成一个认知系统**的方法。

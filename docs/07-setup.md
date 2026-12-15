@@ -30,7 +30,7 @@
 
 ## 步骤 1：装 Hermes Agent，建 profile
 
-1. 装 Hermes Agent。安装命令与文档链接见本仓库 README「建立在哪些开源组件之上」。装完跑 `hermes --version` 验证。
+1. 装 Hermes Agent。安装命令与文档链接见本仓库 README「现役插槽实现（可换，不锁死）」。装完跑 `hermes --version` 验证。
 2. 建 profile。profile 是一套隔离的配置、技能、会话与记忆。认知系统整体住一个 profile。
    ```
    hermes profile create <profile-name>

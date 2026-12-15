@@ -31,7 +31,19 @@ GENERIC_PATTERNS = [
     ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
 ]
 
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", ".archify"}
+
+# 扫描前规范化：屏蔽 base64 资源（字体/图标），还原 JSON 转义（\n、\uXXXX），
+# 避免在图表 HTML 内嵌数据里误报（如 base64 字符巧合、":\n" 被当成盘符路径）。
+_BASE64_RE = re.compile(r"data:[A-Za-z0-9.+/-]+;base64,[A-Za-z0-9+/=]+")
+_UNICODE_RE = re.compile(r"\\u([0-9a-fA-F]{4})")
+
+
+def normalize_line(line):
+    line = _BASE64_RE.sub("data:base64", line)
+    line = _UNICODE_RE.sub(lambda m: chr(int(m.group(1), 16)), line)
+    line = line.replace("\\n", " ").replace("\\t", " ").replace("\\r", " ")
+    return line
 
 
 def load_wordlist(path):
@@ -49,6 +61,7 @@ def load_wordlist(path):
 def scan_text(text, terms):
     hits = []
     for i, line in enumerate(text.splitlines(), 1):
+        line = normalize_line(line)
         for name, pat in GENERIC_PATTERNS:
             if pat.search(line):
                 hits.append((i, name, line.strip()[:60]))

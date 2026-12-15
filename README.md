@@ -1,7 +1,6 @@
 # cog-blueprint
 
-![docs license: CC-BY-4.0](https://img.shields.io/badge/docs-CC--BY--4.0-blue.svg)
-![code license: MIT](https://img.shields.io/badge/code-MIT-green.svg)
+![license: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
 **个人认知伙伴系统蓝图：一套使用 agent 的方法。**
 
@@ -199,9 +198,9 @@ A：方法论仓库不自带传播。价值兑现靠精准分发：把单个机�
 
 ## 许可
 
-- `docs/`、`README.md`、`AGENT.md`、`CONTRIBUTING.md`、`examples/`、`diagram/`：[CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)
-- `templates/`、`scripts/`、`skills/`：MIT（见 `LICENSE.md`）
-- `diagram/` 内嵌第三方字体与图标的许可见各 HTML 内嵌的 notices 数据块（说明见 `LICENSE.md`）
+全仓库采用 MIT 许可，见 [`LICENSE`](LICENSE)。可自由使用、修改、分发（含商用），保留版权与许可声明即可。
+
+`diagram/` 下 HTML 内嵌的第三方字体与图标按各自许可分发，出处与原文见各 HTML 内嵌的 `archify-software-notices` 数据块。
 
 欢迎贡献，规则见 `CONTRIBUTING.md`。
 

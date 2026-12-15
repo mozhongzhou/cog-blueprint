@@ -41,7 +41,7 @@ def main():
     def fail(msg):
         failures.append(msg)
 
-    for rel in ("README.md", "AGENT.md", "LICENSE.md", "CONTRIBUTING.md"):
+    for rel in ("README.md", "AGENT.md", "LICENSE", "CONTRIBUTING.md"):
         if not os.path.exists(os.path.join(root, rel)):
             fail(f"缺少关键文件：{rel}")
 

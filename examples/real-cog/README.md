@@ -1,53 +1,55 @@
-# 案例：真实参考实例（脱敏版）——cog-blueprint 的原始出处
+# Case: the real reference instance (redacted) — where cog-blueprint came from
 
-> 本案例是**真实运行中的系统**（不是虚构）：cog-blueprint 这套方法论就是从它的运行实践里提炼的。
-> 已按隐私边界脱敏。对照 `examples/zhibi/`（虚构案例）看"跨领域怎么改"；对照本案例看"原始参考实例长什么样"。
+English | [中文](README.zh.md)
 
-## 脱敏去了什么（教学点：隐私边界怎么落）
+> This case is a **system really in operation** (not fictional): the cog-blueprint methodology was distilled from its operating practice.
+> It has been redacted to its privacy boundary. Compare with `examples/zhibi/` (the fictional case) to see "how to adapt across domains"; compare with this case to see "what the original reference instance looks like".
 
-1. **身份与本机痕迹**：用户名、真名、账号、绝对路径、端口细节 → 全部占位符或省略。
-2. **领域细节**：主人的具体备考方向、游戏内容创作项目、法律事务 → 泛化为域值（其中一个爱好类域值以 `<hobby>` 占位，示范"隐去但保留结构"）。
-3. **实例计数与编号**：知识卡张数、条目数、决策编号、提交 SHA → 一律不带。
-4. **知识内容**：真实知识卡正文不公开。本案例的三张示例卡是**按同样形状新写的公开内容**。
-5. **私有资产名**：备份仓、内部文档名、技能的个人件名 → 不出现。
+## What redaction removed (teaching point: how a privacy boundary is drawn)
 
-保留的（这正是要看的）：**架构形状、机制用法、治理习惯、模板结构、运行节奏**。
+1. **Identity and local traces**: usernames, real names, accounts, absolute paths, port details → all placeholders or omitted.
+2. **Domain details**: the owner's specific exam-preparation track, game content-creation projects, legal matters → generalized into domain values (one hobby-type domain value is left as the `<hobby>` placeholder, demonstrating "hide it but keep the structure").
+3. **Instance counts and IDs**: number of knowledge cards, number of entries, decision numbers, commit SHAs → none of them included.
+4. **Knowledge content**: the text of real knowledge cards is not made public. The three sample cards in this case are **public content newly written to the same shape**.
+5. **Private asset names**: backup repo, internal document names, the names of personal skills → not shown.
 
-## 主人画像（泛化）
+What is kept (and this is what to look at): **architecture shape, mechanism usage, governance habits, template structure, operating rhythm**.
 
-一位多域并行的个人用户：学习（系统性啃一门硬课）、软件开发、基础设施与工具链维护、调研、内容创作、个人事务，外加一个爱好类域。痛点：跨会话遗忘、纠正过的方法重复踩、规则改了记不住版本。
+## Owner portrait (generalized)
 
-## 开工三问的答案（真实实例的答法）
+A personal user running several domains in parallel: learning (systematically grinding through a hard course), software development, infrastructure and toolchain maintenance, research, content creation, personal affairs, plus one hobby-type domain. Pain points: forgetting across sessions, repeatedly stepping into methods already corrected, rules changed without remembering which version.
 
-1. **领域与用途**：多域并行的个人认知体系。学习与工作共用一个认知主体。
-2. **节奏偏好**：两种并重——学习侧连续交互（高频追问、讲透为止）；工作侧间断大活（蜂群并行、交付审核）。
-3. **隐私边界**：知识内容、过程记忆、决策经历永不外传；对外只分享架构方法（就是本仓库）。
+## Answers to the three kickoff questions (how the real instance answered)
 
-## 五处适配（真实实例的实装）
+1. **Domain and use**: a personal cognitive system running several domains in parallel. Learning and work share one cognitive subject.
+2. **Rhythm preference**: both, equally weighted — the learning side is continuous interaction (high-frequency follow-up questions, until it is explained through); the work side is discrete big jobs (swarm parallelism, delivery review).
+3. **Privacy boundary**: knowledge content, process memory and decision history never leave the house; externally only the architecture method is shared (which is this repository).
 
-| 改哪 | 本实例的改法 | 文件 |
+## Five adaptations (how the real instance implemented them)
+
+| What changes | This instance's change | File |
 |---|---|---|
-| SOUL | 使命=让过去的知识经验思考持续发挥作用；核心原则 8 条含"文档与实际一致" | 形状见 `templates/SOUL.template.md`（真身 FROZEN 不公开） |
-| 域枚举 | 7 值（6 实值 + 1 隐去） | `domain-enum.md` |
-| 知识卡型 | 锚题型 / 工具卡型 / 速通型 | `知识卡模板.md` |
-| 记忆引导词 | 按"拍板、口径、坑、里程碑"改写 | `bank-mission.json` |
-| skill 方向 | 通用纪律件 + 学习方法件 + 工程工具件，数十个，登记表管理 | 见下"能力层实况" |
+| SOUL | mission = let past knowledge, experience and thinking keep doing their work; 8 core principles including "docs match reality" | see `templates/SOUL.template.md` for the shape (the real one is FROZEN and not public) |
+| Domain enumeration | 7 values (6 actual + 1 hidden) | `domain-enum.md` |
+| Knowledge card types | anchor-question type / tool-card type / quick-pass type | `知识卡模板.md` |
+| Memory guidance prompt | rewritten around "decisions, wording conventions, pitfalls, milestones" | `bank-mission.json` |
+| skill direction | general discipline skills + learning method skills + engineering tool skills, dozens in total, managed by a register | see "Capability layer in practice" below |
 
-## 实况描述（脱敏）
+## What it looks like in practice (redacted)
 
-- **知识层**：Obsidian vault 一个文件夹。知识卡按"科目/章/卡"三层组织，十进制层级命名（章 `N.名称`、卡 `N.M.名称`）。图谱就是自带关系图，不另造。原始资料、权威正文库放在 vault 外的独立目录（五样分工，见 `docs/03` §2.3）。
-- **记忆层**：Hindsight 本地部署，一个 profile 对应一个 bank。`auto_retain` 常关；写入只在两种时机——复杂任务收尾、主人明确要求。每条带域标签。
-- **执行层**：Hermes Agent 单 profile。学习侧走连续交互规约（方法论先行、每段给 2 个选项）；工作侧走 Task Contract + 蜂群（真实大活例子：技能库治理、知识库盘点、配置迁移，见 `task-contract-知识库治理.md`）。
-- **能力层**：skills 数十个，分门别类（记忆/学习/工程/研究/文档等），登记表与实况定期对账。新任务先能力首查，留痕进决策日志。
-- **治理**：文档五层实装——设计层（架构基线）、规则层（执行声明/手册/先行规则/门控细则）、机制层（记忆与搜索政策）、登记层（skill/tool/mcp/插件四本账）、拍板层（决策日志，只追加）。FROZEN 文档修订走显式授权。
-- **隐私**：真值词表本地存放；对外发布任何东西前过隐私扫描；备份仓与发布仓严格分离。
+- **Knowledge layer**: one folder in an Obsidian vault. Knowledge cards are organized in three levels — "subject/chapter/card" — with decimal hierarchical naming (chapter `N.名称`, card `N.M.名称`). The graph is the built-in relation graph; nothing custom was built. Source material and the authoritative text library live in separate directories outside the vault (five-way division of labor; see `docs/03` §2.3).
+- **Memory layer**: Hindsight deployed locally, one profile to one bank. `auto_retain` is usually off; writes happen at only two moments — wrap-up of a complex task, and an explicit owner request. Each entry carries a domain tag.
+- **Execution layer**: Hermes Agent, single profile. The learning side runs the continuous-interaction protocol (methodology first, 2 options per segment); the work side runs Task Contract + swarm (real big-job examples: skill library governance, knowledge base inventory, config migration; see `task-contract-知识库治理.md`).
+- **Capability layer**: dozens of skills, grouped by category (memory/learning/engineering/research/documents, etc.), with the register reconciled against reality at regular intervals. New tasks start with a capability-first check, recorded in the decision log.
+- **Governance**: five documentation layers implemented — design layer (architecture baseline), rules layer (execution declarations / handbooks / precedence rules / gate details), mechanism layer (memory and search policy), register layer (four ledgers: skill/tool/mcp/plugin), decision layer (decision log, append-only). Revisions to FROZEN documents require explicit authorization.
+- **Privacy**: the true-value word list is stored locally; anything published externally passes a privacy scan first; the backup repo and the release repo are strictly separated.
 
-## 案例文件
+## Case files
 
-- `domain-enum.md` — 域枚举（含隐去示范）
-- `知识卡模板.md` — 三型卡模板（锚题 / 工具卡 / 速通）
-- `cards/` — 三张示例卡（形状=真身，内容=新写的公开内容）
-- `bank-mission.json` — 记忆引导词（脱敏版）
-- `decision-log.md` — 决策留痕三种条目（脱敏版）
-- `task-contract-知识库治理.md` — 真实大活形状的契约
-- `acceptance.md` — 十条验收记录（脱敏版证据句柄）
+- `domain-enum.md` — domain enumeration (including the hidden-value demonstration)
+- `知识卡模板.md` — templates for the three card types (anchor question / tool card / quick pass)
+- `cards/` — three sample cards (shape = the real ones, content = newly written public content)
+- `bank-mission.json` — memory guidance prompt (redacted)
+- `decision-log.md` — three kinds of decision records (redacted)
+- `task-contract-知识库治理.md` — a contract shaped like a real big job
+- `acceptance.md` — the ten acceptance records (redacted evidence handles)

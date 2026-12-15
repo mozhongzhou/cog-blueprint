@@ -1,36 +1,38 @@
-# 贡献指南
+# Contributing
 
-感谢你对 cog-blueprint 的兴趣。先说结论：
+English | [中文](CONTRIBUTING.zh.md)
 
-- **收**：增量内容——新增 skill、模板、配置增强、安全加固、文档纠错。
-- **不收**：大架构改动——红线不变量、双存储分工、双运行时、文档治理骨架不在 PR 范围内。
+Thank you for your interest in cog-blueprint. The short version:
 
-## 可以提 PR 的内容
+- **Accepted**: incremental content — new skills, templates, configuration improvements, security hardening, documentation fixes.
+- **Not accepted**: major architectural changes — the red-line invariants, the dual-store division of labor, the dual runtimes and the documentation governance skeleton are out of scope for PRs.
 
-1. 新增 skill 或模板（符合现有结构与命名约定）。
-2. 配置增强：更稳、更安全、更省资源的配置写法。
-3. 安全加固：隐私扫描规则补强、凭据管理改进、权限门控完善。
-4. 文档纠错：错字、断链、过时信息、表述不清。
+## What you can open a PR for
 
-## 不走 PR 的内容
+1. New skills or templates (matching the existing structure and naming conventions).
+2. Configuration improvements: config patterns that are more reliable, safer, more resource-efficient.
+3. Security hardening: stronger privacy scan rules, better credential management, more complete permission gating.
+4. Documentation fixes: typos, broken links, outdated information, unclear wording.
 
-顶层架构（`docs/01`、`docs/02` 的核心结构）是这套蓝图的立身之本，保持稳定。
-如果你有架构级想法，请开 issue 讨论。设计演进由维护者决定，节奏慢，改动谨慎。
+## What does not go through a PR
 
-## 提 PR 前的检查
+The top-level architecture (the core structure of `docs/01`, `docs/02`) is what this blueprint stands on, and it stays stable.
+If you have architecture-level ideas, open an issue to discuss them. Design evolution is decided by the maintainers; the pace is slow and changes are careful.
 
-1. 一个 PR 只做一件事。
-2. 内容通用化：不带真实姓名、账号、绝对路径、个人项目信息。
-3. 跑一遍 `python scripts/privacy_scan.py .` 与 `python scripts/repo_check.py`，确保全部通过（CI 也会跑这两条；用你自己的词表更佳）。
-4. 中文文档遵循简明中文风格：一句一事、主动句、术语一义。
+## Checks before opening a PR
 
-## 审查与合并
+1. One PR does one thing.
+2. Keep content generic: no real names, accounts, absolute paths or personal project information.
+3. Run `python scripts/privacy_scan.py .` and `python scripts/repo_check.py` and make sure both pass (CI runs both too; using your own word list is better still).
+4. Chinese documentation follows the plain-Chinese style: one idea per sentence, active voice, one meaning per term.
 
-1. 每个 PR 由维护者人工审查后合并。
-2. 审查重点：内容正确性、隐私安全、与现有文档的一致性。
-3. 合并前维护者会再跑一次隐私扫描。
-4. CI（`.github/workflows/checks.yml`）在每次 push 与 PR 自动跑隐私扫描与仓库结构检查；两项都过才合。
+## Review and merge
 
-## 行为准则
+1. Every PR is reviewed by a maintainer before it is merged.
+2. Review focus: correctness of content, privacy and safety, consistency with existing docs.
+3. Maintainers run the privacy scan once more before merging.
+4. CI (`.github/workflows/checks.yml`) runs the privacy scan and the repository structure check automatically on every push and PR; both must pass to merge.
 
-讨论技术，不攻击人。善意推定，就事论事。
+## Code of conduct
+
+Discuss the technology; don't attack people. Assume good faith, stick to the point.

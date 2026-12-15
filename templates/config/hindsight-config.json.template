@@ -1,5 +1,5 @@
 {
-  "_comment": "hindsight/config.json 模板。复制到 <profile>/hindsight/config.json，替换占位符。字段说明见 docs/07-setup.md 步骤 6。",
+  "_comment": "hindsight/config.json template. Copy to <profile>/hindsight/config.json and replace the placeholders. Field notes in docs/07-setup.md step 6.",
   "mode": "local_external",
   "api_url": "http://localhost:8888",
   "bank_id": "<bank-name>",

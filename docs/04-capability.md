@@ -1,355 +1,357 @@
-# 能力层治理
+# Capability Layer Governance
 
-能力层管「agent 会做什么」。本文讲四件事：能力层由什么组成、SKILL.md 怎么写、能力怎么加载、能力库怎么治理（能力首查、单份原则、登记对账、清理判据）。
+English | [中文](zh/04-capability.md)
 
-相关文档：
-- `01-principles.md` 的 Selective Activation 原则：只加载当前任务真正需要的能力。
-- `02-architecture.md` 的顶层结构：能力层在系统里的位置。
-- `06-governance.md` 的文档先行：改规则前先写提案。
+The capability layer governs "what the agent can do". This document covers four things: what the capability layer consists of, how to write SKILL.md, how capabilities are loaded, and how the capability library is governed (capability-first check, single-source rule, registry reconciliation, cleanup criteria).
 
----
-
-## 1. 能力层是什么
-
-能力层有三种件：skill、tool、MCP。三者分工不同，不要混为一谈。
-
-### 1.1 skill = 稳定认知工作流
-
-skill 是一份方法文档。它教 agent「这类任务按什么步骤做、有哪些坑」。
-
-- skill 不执行任何动作。skill 改变 agent 的做法。
-- skill 的形态是目录里的一份 `SKILL.md` 加若干支撑文件。
-- 判据：一个做法会被反复使用、值得固化，就写成 skill。一次性做法不写。
-
-### 1.2 tool = 外部能力
-
-tool 是 agent 在会话里可调用的动作。读写文件、执行命令、搜索网页、派工人，都是 tool。
-
-- tool 的边界是「手能伸到哪」。
-- 内置 tool 随 agent 发布，常驻会话工具表。
-- 延迟 tool 按需加载（见 §3.2）。
-
-### 1.3 MCP = 外部服务
-
-MCP 是按 Model Context Protocol 接进来的独立服务。服务自己维护数据和工具。agent 通过协议调用。
-
-- MCP 的边界是「外面有什么」。
-- 典型形态：把一套本地数据、一组外部 API 封装成工具组，让 agent 统一调用。
-- 服务端自己带版本。登记时要记版本（见 §6）。
-
-### 1.4 三者怎么配合
-
-- skill 给方法，tool 给动作，MCP 给外部数据或算力。
-- 一次任务通常三者同时用。
-- 例（类比）：整理一批文档的任务。整理流程是一个 skill；读写文件是 tool；文档解析服务是 MCP。
-
-### 1.5 为什么要治理
-
-能力会自然增殖。不治理必出三种病：
-
-- 重复：两个 skill 写同一个方法，改一个忘一个。
-- 漂移：旧 skill 教旧做法，与现行规矩冲突。
-- 失联：skill 引用的工具或文件已经不存在。
-
-治理手段就是本文后四节：能力首查防重复造、单份原则防漂移、登记对账防失联、清理判据防堆积。
+Related documents:
+- The Selective Activation principle in `01-principles.md`: load only the capabilities the current task actually needs.
+- The top-level structure in `02-architecture.md`: where the capability layer sits in the system.
+- Docs-first in `06-governance.md`: write a proposal before changing a rule.
 
 ---
 
-## 2. SKILL.md 的结构
+## 1. What the capability layer is
 
-一个 skill 是一个目录。核心是 `SKILL.md`。支撑文件放旁边。
+The capability layer has three kinds of parts: skill, tool, MCP. The three have different divisions of labor; do not conflate them.
+
+### 1.1 skill = stable cognitive workflow
+
+A skill is a methodology document. It teaches the agent "what steps this kind of task follows, and what pitfalls exist".
+
+- A skill executes no action. A skill changes what the agent does.
+- A skill takes the form of one `SKILL.md` in a directory plus several supporting files.
+- Criterion: if a practice will be used repeatedly and is worth fixing in place, write it as a skill. Do not write one-off practices.
+
+### 1.2 tool = external capability
+
+A tool is an action the agent can call within a session. Reading and writing files, running commands, searching the web, dispatching workers — all are tools.
+
+- A tool's boundary is "how far the hand can reach".
+- Built-in tools ship with the agent and sit permanently in the session tool table.
+- Deferred tools are loaded on demand (see §3.2).
+
+### 1.3 MCP = external service
+
+An MCP is an independent service connected via the Model Context Protocol. The service maintains its own data and tools. The agent calls it through the protocol.
+
+- An MCP's boundary is "what exists outside".
+- Typical form: wrapping a set of local data or a group of external APIs into a tool group so the agent can call them uniformly.
+- The server carries its own version. Record the version when registering (see §6).
+
+### 1.4 How the three work together
+
+- skill gives method, tool gives action, MCP gives external data or compute.
+- A single task usually uses all three at once.
+- Example (analogy): a task to organize a batch of documents. The organizing process is a skill; reading and writing files is a tool; the document parsing service is an MCP.
+
+### 1.5 Why govern
+
+Capabilities multiply naturally. Without governance, three diseases are certain:
+
+- Duplication: two skills write the same method; you change one and forget the other.
+- Drift: an old skill teaches an old practice that conflicts with current rules.
+- Disconnection: a tool or file referenced by a skill no longer exists.
+
+The governance measures are the four sections that follow: capability-first check prevents reinvention, single-source rule prevents drift, registry reconciliation prevents disconnection, cleanup criteria prevent accumulation.
+
+---
+
+## 2. Structure of SKILL.md
+
+A skill is a directory. The core is `SKILL.md`. Supporting files sit beside it.
 
 ```text
 skills/<category>/<name>/
-├── SKILL.md          核心：方法与规则
-├── references/       深细节：契约、恢复手册、案例
-├── templates/        可复制的模板
-└── scripts/          配套脚本
+├── SKILL.md          Core: methods and rules
+├── references/       Deep detail: contracts, recovery manuals, cases
+├── templates/        Copyable templates
+└── scripts/          Companion scripts
 ```
 
-`SKILL.md` 分三段：frontmatter、正文、引用。
+`SKILL.md` has three parts: frontmatter, body, references.
 
 ### 2.1 frontmatter
 
-YAML 头。必写字段：
+A YAML header. Required fields:
 
-- `name`：skill 名。小写、连字符。
-- `description`：一句话，写「Use when <触发条件>。<行为>。」
-- `version`：语义化版本。
-- `tags`：分类标签。
+- `name`: the skill name. Lowercase, hyphenated.
+- `description`: one sentence, written as "Use when <trigger condition>. <behavior>."
+- `version`: semantic version.
+- `tags`: classification tags.
 
-示例：
+Example:
 
 ```yaml
 ---
 name: example-skill
-description: "Use when <触发条件>。<这个 skill 做什么>。"
+description: "Use when <trigger condition>. <what this skill does>."
 version: 1.0.0
 tags: [example, workflow]
 ---
 ```
 
-`description` 是加载决策的唯一依据。agent 只看名字和描述就决定要不要加载这个 skill。所以：
+`description` is the sole basis for the load decision. The agent decides whether to load this skill from the name and description alone. Therefore:
 
-- 描述必须写触发条件。不写口号。
-- 触发条件写「什么时候用这个 skill」，不写「这个 skill 很好」。
-- 行为一句话说清加载后会做什么。
+- The description must state the trigger condition. No slogans.
+- The trigger condition states "when to use this skill", not "this skill is good".
+- The behavior states in one sentence what will be done once loaded.
 
-### 2.2 正文
+### 2.2 Body
 
-正文固定几节：
+The body has a fixed set of sections:
 
-- When to Use：什么时候用、什么时候不用（边界和反例也算）。
-- 规则与步骤：干活的方法。步骤用编号列表，一步一个动作。
-- 坑：踩过的坑和规避法。这一节是 skill 最值钱的部分。
+- When to Use: when to use it, when not to use it (boundaries and counter-examples count too).
+- Rules and steps: the method of doing the work. Steps use a numbered list, one action per step.
+- Pitfalls: pitfalls already hit and how to avoid them. This section is the most valuable part of a skill.
 
-写法纪律：
+Writing discipline:
 
-- 规则写成祈使句。不写「建议考虑……」。
-- 一个 skill 只管一类工作流。管两件事就拆两个 skill。
-- 术语一义。同一个东西全文用同一个词。
-- 正文短，深细节放 references。正文不自足 = 写作失职。
+- Write rules as imperatives. Do not write "it is suggested to consider ...".
+- One skill handles one kind of workflow. If it handles two things, split it into two skills.
+- One term, one meaning. Use the same word for the same thing throughout.
+- The body is short; deep detail goes in references. A body that is not self-sufficient = a writing failure.
 
 ### 2.3 references / templates / scripts
 
-支撑文件不进正文。正文只写指针：「XX 细则见 `references/xx.md`」。
+Supporting files do not enter the body. The body writes only pointers: "For details on XX see `references/xx.md`".
 
-- `references/`：契约文档、恢复手册、长案例。按需读。
-- `templates/`：可复制的模板。正文引用它，不复制它的内容（单份原则）。
-- `scripts/`：配套脚本。正文写清什么时候跑、怎么验证。
-
----
-
-## 3. 渐进加载
-
-### 3.1 为什么
-
-上下文窗口有限。把全部能力注入上下文 = 没有空间干活。所以只加载当前任务真正需要的能力。这就是 Selective Activation 在能力层的落法。
-
-### 3.2 三级加载
-
-skill 三级：
-
-1. 描述级：`skills_list` 列出全部 skill 的名字和描述。这级常驻上下文。
-2. 正文级：任务命中触发条件后，`skill_view` 加载 `SKILL.md`。
-3. 支撑级：需要深细节时，`skill_view` 再读 references、templates、scripts 里的具体文件。
-
-延迟 tool 同样三级：
-
-1. `tool_search` 看名字和描述。
-2. `tool_describe` 看参数 schema。
-3. `tool_call` 实际调用。
-
-铁律：先搜索再调用。不凭记忆猜工具名。凭记忆猜名 = 调错或调空。
-
-### 3.3 对写作者的要求
-
-渐进加载决定了 skill 的写法：
-
-- 描述要能独立判型。不读正文就能判断该不该加载。
-- 正文要自足。不读 references 也能把主流程做完。
-- 深细节放第三级。正文只留主干。
+- `references/`: contract documents, recovery manuals, long cases. Read on demand.
+- `templates/`: copyable templates. The body references them and does not copy their content (single-source rule).
+- `scripts/`: companion scripts. The body states clearly when to run them and how to verify them.
 
 ---
 
-## 4. 能力首查
+## 3. Progressive loading
 
-遇到没做过的新任务，先找现成能力，再考虑自造。
+### 3.1 Why
 
-### 4.1 触发
+The context window is finite. Injecting all capabilities into context = no room left to work. So load only the capabilities the current task actually needs. This is how Selective Activation lands in the capability layer.
 
-命中任一即走首查：
+### 3.2 Three-level loading
 
-- 任务类型第一次做，不确定怎么做。
-- 可能要造轮子（写脚本、搭流程、接外部服务）。
-- 不知道该用什么工具去做。
+Skills have three levels:
 
-豁免：已有 skill 明确覆盖的任务。加载该 skill 执行本身就是首查命中，不用另记。
+1. Description level: `skills_list` lists the name and description of every skill. This level sits permanently in context.
+2. Body level: after a task hits the trigger condition, `skill_view` loads `SKILL.md`.
+3. Supporting level: when deep detail is needed, `skill_view` reads the specific file in references, templates, or scripts.
 
-**自动触发**：命中任一即自动进入首查流程，不等主人吩咐。这是 agent 的默认动作，不是待办事项。新类型工作出现的那一刻，首查已经开始。
+Deferred tools use the same three levels:
 
-### 4.2 三步（顺序固定，不得跳步）
+1. `tool_search` to see name and description.
+2. `tool_describe` to see the parameter schema.
+3. `tool_call` to actually invoke.
 
-1. 本地查。扫全部 skill 的名字和描述。查本会话可用的 tool。查已接入的 MCP 工具。查能力登记表（见 §6）。命中就加载细看。
-2. 全网查。搜索开源方案、官方工具、社区实践。选型偏好：官方、高星、近期维护。
-3. 都没有 → 才自己造。
+Iron rule: search before you call. Do not guess tool names from memory. Guessing a name from memory = calling the wrong tool or calling nothing.
 
-三步都要有实际动作。「扫了什么、看了什么」要能说出来。走过场不算首查。
+### 3.3 Requirements for writers
 
-### 4.3 报告与选型（查完必须告知用户）
+Progressive loading determines how a skill is written:
 
-查完不许闷头就干。**主动报告**三样，帮用户少走弯路少踩坑——这是首查机制的存在理由：
+- The description must let the agent classify on its own. It must be possible to judge whether to load without reading the body.
+- The body must be self-sufficient. The main flow must be completable without reading references.
+- Deep detail goes at the third level. The body keeps only the trunk.
 
-1. **现成方案清单**：找到了什么（名称 + 版本 + 来源），本地的还是全网的。
-2. **选型权衡**：最前沿的（新、能力强、可能不稳）与最稳定的（久经验证、可能保守）各是什么，差别在哪。查评价、查 issue、查维护活跃度，用事实说话。
-3. **推荐与理由**：推荐哪个、为什么、已知的坑。拿不准就给两个选项让用户挑。
+---
 
-用户拍板后再动手。查了不说是半成品；替用户拍板是越权。
+## 4. Capability-first check
 
-### 4.4 留痕
+When facing a new task you have not done before, look for an existing capability first, then consider building your own.
 
-首查结果写进决策日志（见 `06-governance.md`）。一条一行：
+### 4.1 Triggers
+
+Hit any one and run the first check:
+
+- The task type is being done for the first time; you are not sure how to do it.
+- You may be reinventing the wheel (writing a script, setting up a workflow, connecting an external service).
+- You do not know which tool to use for it.
+
+Exemption: tasks that an existing skill explicitly covers. Loading that skill and executing it is itself a first-check hit; no separate record is needed.
+
+**Auto-trigger**: hit any one and the first-check process starts automatically, without waiting for the owner's order. This is the agent's default action, not a to-do item. The moment a new type of work appears, the first check has already begun.
+
+### 4.2 Three steps (fixed order, no skipping)
+
+1. Local check. Scan the names and descriptions of all skills. Check the tools available in this session. Check the MCP tools already connected. Check the capability registry (see §6). On a hit, load it and look closely.
+2. Whole-web check. Search open-source options, official tools, community practice. Selection preference: official, high-star, recently maintained.
+3. None of the above → only then build your own.
+
+All three steps require actual action. You must be able to say "what I scanned, what I looked at". Going through the motions does not count as a first check.
+
+### 4.3 Report and selection (must tell the user after the check)
+
+After checking, do not just start working in silence. **Proactively report** three things to help the user take fewer detours and hit fewer pitfalls — this is the reason the capability-first check mechanism exists:
+
+1. **List of existing options**: what was found (name + version + source), local or whole-web.
+2. **Selection trade-offs**: what the most cutting-edge one is (new, strong, possibly unstable) and what the most stable one is (long-proven, possibly conservative), and where they differ. Check reviews, check issues, check maintenance activity; speak with facts.
+3. **Recommendation and reasoning**: which one is recommended, why, and the known pitfalls. If unsure, give two options for the user to choose from.
+
+Act only after the user makes the call. Checking and not reporting is half-finished; deciding on the user's behalf is overreach.
+
+### 4.4 Record keeping
+
+Write the first-check result into the decision log (see `06-governance.md`). One entry per line:
 
 ```text
-[能力首查 · YYYY-MM-DD] 任务：<一句话>
- 本地：<扫了什么；命中/未命中>
- 全网：<查没查；有则写来源 + 版本>
- 权衡：<前沿方案 vs 稳定方案；差别一句话>
- 结论：复用 <名称@版本> ｜ 自造（已查无现成方案）
- 报告：<已告知用户；拍板：复用 X / 自造 / 暂缓>
+[capability-first check · YYYY-MM-DD] Task: <one sentence>
+ Local: <what was scanned; hit/miss>
+ Whole web: <checked or not; if any, write source + version>
+ Trade-off: <cutting-edge option vs stable option; the difference in one sentence>
+ Conclusion: reuse <name@version> | build (checked, no existing option)
+ Report: <told the user; decision: reuse X / build / defer>
 ```
 
-规则：
+Rules:
 
-- 找到现成的：记录来源 + 版本，直接复用。不重复造。
-- 找不到的：必须记录「已查无现成方案」，再动手。
-- 小任务可以在会话里记一行带过。重大任务必须落日志。
+- Found an existing one: record source + version, reuse it directly. Do not rebuild.
+- Did not find one: must record "checked, no existing option" before starting work.
+- Small tasks can be noted in one line in the session. Major tasks must go into the log.
 
-为什么留痕：
+Why keep records:
 
-- 不记来源和版本，下次同任务会重复查，或复用到不兼容的版本。
-- 不记「已查无现成方案」，后人无法区分「查过没有」和「没查」。这两种状态的含义完全不同。
+- Without recording source and version, the same task gets re-checked next time, or an incompatible version gets reused.
+- Without recording "checked, no existing option", later readers cannot distinguish "checked and found none" from "did not check". The two states mean completely different things.
 
-### 4.5 反例
+### 4.5 Counter-examples
 
-- 不查本地就手写。可能已有 skill 覆盖。
-- 搜了一下没找到就造，且不记「已查无现成方案」。
-- 找到了却不用，或不留版本。
-- 三步只走形式，没有实际查询动作。
-- **查完不报告就动手**。用户不知道存在更好的方案，少走弯路的机会白白丢掉。
-- 报告只报一个方案不给权衡。前沿与稳定各有代价，用户没见过就没得选。
-
----
-
-## 5. 单份原则
-
-一个规则只活在一处。这处叫权威源。其他文档只写指针。
-
-### 5.1 规则
-
-- 新规则落盘前先找家：这条规则归哪个文档管？定了家再写。
-- 同名规则出现在第二处 → 把第二处改成指针。
-- 速览、摘要类文档必须标注「权威文本 = XX」。
-- 改规则只改权威源。速览跟着改的只有指针。
-
-指针句写法：「XX 细则见 <文档名> §<节>」。
-
-### 5.2 为什么
-
-两份必漂移。同一规则的两个副本迟早不一致。不一致的规则比没有规则更糟：读者不知道信哪份，agent 会随机选一份执行。
-
-### 5.3 常见形态
-
-- 手册类文档引用细则类文档，只写指针，不抄正文。
-- 被新裁决取代的旧长文改写成薄壳指针：标题 + 一句取代说明 + 权威指针 + 触发时机几条。不留几百行过时长文在库里误导加载。
-- skill 之间同理：两个 skill 写同一规则 = 双份。留一个，另一个改指针。
-
-### 5.4 联动
-
-改权威源属于规则变更。走文档先行流程（见 `06-governance.md`）：先提案，改完同步，过三问检查单。
+- Writing it by hand without checking locally. A skill may already cover it.
+- Building after searching a bit and finding nothing, and not recording "checked, no existing option".
+- Finding one but not using it, or not keeping the version.
+- Going through the three steps as a formality with no actual query action.
+- **Starting work without reporting after the check**. The user does not learn that a better option exists, and the chance to avoid detours is thrown away for nothing.
+- Reporting only one option without a trade-off. Cutting-edge and stable each have a cost; the user has no choice if they have never seen both.
 
 ---
 
-## 6. 登记表
+## 5. Single-source rule
 
-三类能力各有登记：
+A rule lives in exactly one place. That place is the authority source. Other documents write only pointers.
 
-- skill 登记：`skills-registry.yaml`。每个 skill 一条。
-- tool 登记：`capability-registry.yaml`。每种外部能力一条。
-- MCP 登记：MCP 域索引。每台服务一条。
+### 5.1 Rules
 
-登记条目的最小字段：
+- Before a new rule lands on disk, find its home: which document owns this rule? Decide the home, then write.
+- A same-named rule appears in a second place → turn the second place into a pointer.
+- Overview and summary documents must be marked "authority text = XX".
+- To change a rule, change only the authority source. Overviews that follow along change only their pointers.
 
-- `name`：名称。
-- `version`：版本。
-- `status`：现行 / 候选废弃 / 已废弃。
-- `owner`：归谁维护、属于哪个域。
-- 指向：实体在哪（目录、服务地址、配置键）。
+Pointer sentence form: "For details on XX see <document name> §<section>".
 
-登记是账本，不是说明书。账本的义务是和实况一致。
+### 5.2 Why
 
-### 6.1 对账
+Two copies will drift. Two copies of the same rule will eventually disagree. Disagreeing rules are worse than no rule: the reader does not know which one to trust, and the agent picks one at random to execute.
 
-定期对账（例如每次治理审计时）。三个数必须能互相解释：
+### 5.3 Common forms
 
-- 登记条数。
-- 磁盘实体数（实际有多少个 skill 目录、多少个工具安装）。
-- 运行时加载数（agent 实际能加载多少）。
+- Manual-type documents reference detail-type documents with pointers only; they do not copy the body.
+- An old long document superseded by a new decision is rewritten as a thin-shell pointer: title + one sentence on supersession + authority pointer + a few lines on trigger timing. Do not leave hundreds of lines of outdated long text in the library misleading loading.
+- The same applies between skills: two skills writing the same rule = two copies. Keep one, turn the other into a pointer.
 
-差异只有三类合法原因：
+### 5.4 Linkage
 
-- 漏录：实体存在，登记缺条目。
-- 一名两录：同一实体登记了两次。
-- 平台门控未加载：实体登记了，但当前平台不加载。
-
-三类之外的差异 = 账实不符。当场修，或记 pending 排期修。
-
-### 6.2 文档断言要对运行时账本
-
-文档写「已注册 / 已上线」之前，拿运行时账本核对：
-
-- MCP 看配置里的 `mcp_servers`。
-- 插件看 `plugins.enabled` / `plugins.disabled`。
-- 定时任务看 cron 的 `jobs.json`。
-- 可加载 skill 数看 Hermes 的技能快照（`.skills_prompt_snapshot.json`）。
-
-不要拿文档自证文档。实测过才能写「已上线」。写实测计数要带日期，注明可变。
+Changing the authority source is a rule change. Run the docs-first process (see `06-governance.md`): propose first, synchronize after the change, pass the three-question checklist.
 
 ---
 
-## 7. skill 清理判据
+## 6. Registry
 
-skill 库只留有用、能维护的。清理用四判据。命中任一，且该 skill 不属于你的核心需求域，就可以删。
+The three capability types each have a registry:
 
-1. 无消费者：skill 需要的东西本机没有。查法：要 API key 的看 `.env` 有没有配；要 CLI 的看命令存不存在；要硬件的看有没有设备。
-2. 重复或被覆盖：另一个 skill 已覆盖同样的工作流。
-3. 与定规相悖：skill 教的做法和你定下的规矩冲突。
-4. 零使用：使用计数为 0，且不在核心需求域。
+- skill registry: `skills-registry.yaml`. One entry per skill.
+- tool registry: `capability-registry.yaml`. One entry per external capability.
+- MCP registry: the MCP domain index. One entry per service.
 
-### 7.1 直接删与先研究
+Minimum fields of a registry entry:
 
-直接删，不用问：
+- `name`: name.
+- `version`: version.
+- `status`: active / candidate deprecated / deprecated.
+- `owner`: who maintains it, which domain it belongs to.
+- pointer: where the entity is (directory, service address, config key).
 
-- 归档目录里的旧稿。
-- 登记里已标「候选废弃」的。
-- 平台门控不含当前平台的（以技能快照的 `platforms` 字段为准）。
-- 删后清掉只剩说明文件或空目录的残壳。
+A registry is a ledger, not a manual. A ledger's obligation is to agree with reality.
 
-先研究、给建议、等拍板：
+### 6.1 Reconciliation
 
-- 重复的、疑似无用的。
-- 研究材料：行数、使用计数（`use_count`）、最近使用时间（`last_used_at`）、`requires_tools` 声明的工具本机有没有、内容是否已被别的 skill 或机制文档覆盖。
-- 每条给「删除 / 合并 / 修订」三选一，附依据（用了几次、多少行、和谁重复）。
+Reconcile periodically (for example at each governance audit). Three numbers must be able to explain each other:
 
-### 7.2 删一个 skill 的同步账
+- Number of registry entries.
+- Number of on-disk entities (how many skill directories actually exist, how many tool installs).
+- Number loaded at runtime (how many the agent can actually load).
 
-删或改名一个 skill，要同步五处。少一处 = 账实不符。
+Differences have only three legitimate causes:
 
-1. 删目录。
-2. skill 登记删对应条目。
-3. 技能快照删对应条目。
-4. 文档里「可加载 N 个」这类计数更新。
-5. 全库 grep 该名，改掉所有指针句（`related_skills` 字段、「见 X skill」这类正文引用）。
+- Unrecorded: the entity exists, the registry lacks an entry.
+- One entity, two entries: the same entity is registered twice.
+- Platform-gated, not loaded: the entity is registered, but the current platform does not load it.
 
-合并成新 skill 时：登记表加新条目，note 记合并来源。旧条目同步清。
+Any difference outside these three = ledger-reality mismatch. Fix it on the spot, or record it as pending and schedule the fix.
 
-### 7.3 防冗余：同一知识只有一个家
+### 6.2 Document claims must answer to the runtime ledger
 
-新知识落卡或落 skill 之前，先查现有 skill 是否已经吸收了它。已吸收就销案，记 absorbed 状态。同一知识两个家 = 冗余事故。
+Before a document writes "registered / live", check against the runtime ledger:
 
-被新裁决取代的流程类 skill：改写成薄壳指针（见 §5.3）。旧版留历史。别让过时长文留在技能库里被加载。
+- MCP: see `mcp_servers` in the config.
+- Plugins: see `plugins.enabled` / `plugins.disabled`.
+- Scheduled tasks: see cron's `jobs.json`.
+- Number of loadable skills: see Hermes's skill snapshot (`.skills_prompt_snapshot.json`).
 
-批量记忆审计类蜂群的完整协议（升版、回炉定责、合并、孤儿处理、守恒对账）放在你自己的治理类 skill 里，本文不重复。这也服从单份原则。
+Do not use documents to prove documents. Only write "live" after actual measurement. Measured counts must carry a date and note that they vary.
 
 ---
 
-## 8. 常见误用
+## 7. Skill cleanup criteria
 
-- 用同义词称呼同一个能力。登记叫 A，文档叫 B，grep 找不到。
-- 描述写成宣传语。agent 判不了型，skill 永远不被加载。
-- 正文抄模板全文。模板变动后正文变假。正文只写指针。
-- 能力首查只做全网查，不查本地。本地已有的又造一遍。
-- 找到现成方案不留版本。升级后行为变了没人知道。
-- 登记表写完不对账。账实不符积累到审计时已无法解释。
-- 文档写「已上线」不实测。文档与实际不一致 = bug。
-- 清理时只删目录不改指针。留一堆断链。
+The skill library keeps only what is useful and maintainable. Cleanup uses four criteria. Hit any one, and the skill is not in your core need domain, and it can be deleted.
+
+1. No consumer: what the skill needs does not exist on this machine. How to check: for an API key, see whether `.env` configures it; for a CLI, see whether the command exists; for hardware, see whether there is a device.
+2. Duplicate or superseded: another skill already covers the same workflow.
+3. Contradicts the rules: the practice the skill teaches conflicts with the rules you have set.
+4. Zero use: use count is 0 and it is not in the core need domain.
+
+### 7.1 Delete directly vs research first
+
+Delete directly, no need to ask:
+
+- Old drafts in the archive directory.
+- Ones already marked "candidate deprecated" in the registry.
+- Ones whose platform gate does not include the current platform (per the `platforms` field in the skill snapshot).
+- After deletion, clear remnant shells that contain only a readme or are empty directories.
+
+Research first, give a recommendation, wait for the decision:
+
+- Duplicates and suspected-useless ones.
+- Research material: line count, use count (`use_count`), last-used time (`last_used_at`), whether the tools declared in `requires_tools` exist on this machine, whether the content is already covered by another skill or mechanism document.
+- For each one, give one of three choices — "delete / merge / revise" — with the basis (how many times used, how many lines, duplicate of whom).
+
+### 7.2 Synchronized ledger when deleting a skill
+
+Deleting or renaming a skill requires synchronizing five places. Miss one = ledger-reality mismatch.
+
+1. Delete the directory.
+2. Delete the corresponding entry in the skill registry.
+3. Delete the corresponding entry in the skill snapshot.
+4. Update counts in documents, such as "N loadable".
+5. Grep the name across the whole library and fix all pointer sentences (the `related_skills` field, body references like "see skill X").
+
+When merging into a new skill: add a new registry entry, note the merge source in note. Clear the old entries in sync.
+
+### 7.3 Anti-redundancy: one home per piece of knowledge
+
+Before new knowledge lands in a card or a skill, check whether an existing skill has already absorbed it. If absorbed, close the case and record the absorbed status. Two homes for the same knowledge = a redundancy incident.
+
+Process-type skills superseded by a new decision: rewrite them as thin-shell pointers (see §5.3). Keep the old version in history. Do not let outdated long text stay in the skill library and get loaded.
+
+The full protocol for batch memory-audit swarms (version bumps, rework accountability, merging, orphan handling, conservation reconciliation) lives in your own governance skill; this document does not repeat it. That too obeys the single-source rule.
+
+---
+
+## 8. Common misuses
+
+- Using synonyms for the same capability. The registry calls it A, the document calls it B, and grep finds nothing.
+- Writing the description as promotional copy. The agent cannot classify it, and the skill is never loaded.
+- Copying the full template into the body. When the template changes, the body becomes false. The body writes pointers only.
+- Doing only the whole-web check in the capability-first check, not the local check. Rebuilding what already exists locally.
+- Finding an existing option without keeping the version. After an upgrade changes behavior, nobody knows.
+- Writing the registry without reconciling. By audit time, mismatches have accumulated beyond explanation.
+- Writing "live" in a document without measuring. Document != actuality = a bug.
+- Deleting the directory during cleanup without fixing pointers. Leaving a pile of broken links.

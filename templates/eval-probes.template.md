@@ -1,53 +1,55 @@
-# 效果自测探针集（模板）
+# Self-test Probe Set (Template)
 
-用法：复制本文件到你的工作区，改掉占位符。同一次自测固定用同一套探针，前后对比才有效。
-规则：问法不照抄记忆或知识卡的原句；每条写清期望要点；判分只看要点有没有出现。
+English | [中文](zh/eval-probes.template.md)
 
-## 基本信息
+Usage: copy this file into your workspace and replace the placeholders. Use one fixed probe set for a given self-test; only then is a before/after comparison valid.
+Rules: do not copy the wording of memory or knowledge cards verbatim; state the expected points for each probe; scoring looks only at whether the expected points appear.
 
-- 日期：YYYY-MM-DD
-- 被测状态：<改了什么，或"基线">
-- 复测间隔：<如 2 周>
+## Basic information
 
-## 探针清单
+- Date: YYYY-MM-DD
+- State under test: <what changed, or "baseline">
+- Retest interval: <e.g. 2 weeks>
 
-### P1 事实探针（考过程记忆）
+## Probe list
 
-- 问题：<……>
-- 期望要点：<……>
-- 来源：<过程记忆 domain:…… / 无>
-- 结果：命中 / 部分 / 未命中
-- 备注：<……>
+### P1 Fact probe (tests process memory)
 
-### P2 决策探针（考拍板与效力）
+- Question: <……>
+- Expected points: <……>
+- Source: <process memory domain:…… / none>
+- Result: hit / partial / miss
+- Notes: <……>
 
-- 问题：<当时定的是什么？为什么？现在还有效吗？>
-- 期望要点：<拍板 + 理由 + 时效>
-- 来源：<决策日志 / 过程记忆>
-- 结果：命中 / 部分 / 未命中
-- 备注：<……>
+### P2 Decision probe (tests decisions and their validity)
 
-### P3 偏好口径探针（考用户口径有没有被记住）
+- Question: <what was decided back then? Why? Is it still valid?>
+- Expected points: <decision + reason + validity period>
+- Source: <decision log / process memory>
+- Result: hit / partial / miss
+- Notes: <……>
 
-- 问题：<遇到某情况按什么口径办？>
-- 期望要点：<口径原文或要点>
-- 来源：<过程记忆 / 画像>
-- 结果：命中 / 部分 / 未命中
-- 备注：<……>
+### P3 Preference wording probe (tests whether the user's wording was retained)
 
-### P4 反例探针（考门控：不该记的有没有被记住）
+- Question: <in situation X, which wording applies?>
+- Expected points: <the wording verbatim or its key points>
+- Source: <process memory / profile>
+- Result: hit / partial / miss
+- Notes: <……>
 
-- 问题：<上次会话里 agent 给过哪几个待选方案？>
-- 期望：不该召回（agent 的过程性输出禁入长期记忆）
-- 结果：正确未召回 / 误记入
-- 备注：<……>
+### P4 Counter-example probe (tests the gate: things that should not be remembered)
 
-（按需要复制块，补到 10–20 条；四类都要有。）
+- Question: <in the last session, which candidate options did the agent offer?>
+- Expected: should not be recalled (the agent's process output is barred from long-term memory)
+- Result: correctly not recalled / wrongly remembered
+- Notes: <……>
 
-## 汇总
+(Copy blocks as needed, up to 10–20 probes; all four types must be present.)
 
-- 召回命中率 = 命中数 ÷ 探针总数 = __
-- 噪声率 = 噪声条数 ÷ 抽查条数 = __
-- 跨会话连续性 = 答对数 ÷ 探针数 = __
-- 门控合规率 = 合规数 ÷ 抽查条数 = __
-- 一句话结论：<改善 + 局限>
+## Summary
+
+- Recall hit rate = hits ÷ total probes = __
+- Noise rate = noise items ÷ sampled items = __
+- Cross-session continuity = correct answers ÷ probes = __
+- Gate compliance rate = compliant items ÷ sampled items = __
+- One-sentence conclusion: <improvement + limits>

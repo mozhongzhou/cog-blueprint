@@ -1,162 +1,164 @@
-# 02 · 顶层结构
+# 02 · Top-Level Structure
 
-> 读者：想给自己的 AI agent 搭长期认知体系的个人用户。
-> 配套：红线与设计理由见 [01-principles.md](01-principles.md)。本文只讲结构：组件、节奏、资产、数据流、职责。
-> 分层声明：本文讲机制的结构面。**机制与组件的分层（插槽契约、换件指引）见 [00-core-ideas.md](00-core-ideas.md)**——文中出现的组件名都是插槽的现役实现，不是架构本身。
-> 原则：脱敏之后应公开尽公开。机制与配置写透，实例内容中性化。路径一律用占位符。
+English | [中文](zh/02-architecture.md)
 
-## 一句话
+> Reader: individual users who want to build a long-term cognitive system for their own AI agent.
+> Companion: for red lines and design rationale see [01-principles.md](01-principles.md). This document covers structure only: components, rhythms, assets, data flow, responsibilities.
+> Layering note: this document covers the structural side of the mechanism. **The layering of mechanism and components (slot contracts, replacement guidance) is in [00-core-ideas.md](00-core-ideas.md)** — every component name appearing here is a current implementation of a slot, not the architecture itself.
+> Principle: after sanitization, make as much public as possible. Mechanisms and configuration are written out in full; instance content is neutralized. All paths use placeholders.
 
-认知伙伴 = 一个长期认知主体 + 两种交互节奏 + 四类共享认知资产 + 一套治理机制。
+## In One Sentence
 
-使命：与用户共同学习、理解、探索、创造和进化，使过去的知识、经验、思考在未来持续发挥作用。落到五个词：不遗忘、不混乱、不孤立、不静止、不封闭。
+Cognitive partner = one long-lived cognitive subject + two interaction rhythms + four classes of shared cognitive assets + one governance mechanism.
 
-## 四组件
+Mission: learn, understand, explore, create and evolve together with the user, so that past knowledge, experience and thinking keep working into the future. It comes down to five words: no forgetting, no confusion, no isolation, no stagnation, no closure.
 
-认知伙伴的完整能力由四部分组成：
+## The Four Components
 
-1. **长期记忆**：跨会话保存认知。采用双存储：结论知识进 Obsidian，过程记忆进 Hindsight。判别一句话：这是「结论」还是「过程」？结论进 Obsidian，过程进 Hindsight。
-2. **外部感知**：联网获取信息。搜索栈负责搜索、抓取、阅读。外部信息不自动变成长期记忆，先经主体判断价值。
-3. **推理引擎**：你的模型（`<your-llm>`）。负责推理与生成。
-4. **能力层**：skill、tool、MCP。稳定方法沉淀为 skill。外部能力接成 tool 或 MCP。
+The full capability of the cognitive partner is made of four parts:
 
-（类比：长期记忆像档案室，外部感知像感官，推理引擎像大脑，能力层像工具箱。此标注遵守不变量 06：类比必须标注为类比。）
+1. **Long-term memory**: preserves cognition across sessions. Uses dual-store: conclusion knowledge goes into Obsidian, process memory goes into Hindsight. The one-sentence discriminator: is this a conclusion or a process? Conclusions go to Obsidian, processes go to Hindsight.
+2. **External perception**: acquires information from the internet. The search stack handles search, fetch and reading. External information does not automatically become long-term memory; the subject judges its value first.
+3. **Reasoning engine**: your model (`<your-llm>`). Handles reasoning and generation.
+4. **Capability layer**: skills, tools, MCP. Stable methods are distilled into skills. External capabilities are wired in as tools or MCP.
 
-组件与主体是主从关系，不是并列关系：
+(Analogy: long-term memory is like an archive room, external perception is like the senses, the reasoning engine is like the brain, the capability layer is like a toolbox. This label follows invariant 06: label analogies.)
 
-- Hindsight 存过程：经历、决策、观察、认知变化。主体决定记什么、怎么用。Hindsight 不决定主体行为。主体不直接管理 Hindsight 的内部实现。
-- Obsidian 存结论：概念、定理、方法、口诀、定论。主体写卡与引用。Obsidian 不存抄来的资料。图谱 = Obsidian 自带关系图（Ctrl+G），不另造静态图。
-- 搜索栈提供信息。主体判断信息价值。抓来的材料先用后议，不直接入库。
-- 能力层是能力模块，不是主体本身。主体负责调度和编排。
+Components and the subject stand in a master–subordinate relationship, not a peer relationship:
 
-## 能力首查
+- Hindsight stores process: experiences, decisions, observations, cognitive change. The subject decides what to record and how to use it. Hindsight does not determine the subject's behavior. The subject does not directly manage Hindsight's internals.
+- Obsidian stores conclusions: concepts, theorems, methods, mnemonics, verdicts. The subject writes cards and cites them. Obsidian does not store copied material. The graph = Obsidian's built-in relationship graph (Ctrl+G); no separate static graph is built.
+- The search stack provides information. The subject judges information value. Fetched material is used first and discussed later; it does not go straight into a store.
+- The capability layer is a set of capability modules, not the subject itself. The subject handles dispatch and orchestration.
 
-新任务先查现成能力，再谈自造：
+## Capability-First Check
 
-1. 查本地 skill、tool、MCP。
-2. 本地没有，查全网现成方案。
-3. 都没有，才自己造。
-4. 找到就记来源和版本。找不到就记「已查无现成方案」。
-5. 查询结果留痕进决策日志。
+For a new task, check existing capabilities before considering building your own:
 
-## 两种交互节奏
+1. Check local skills, tools and MCP.
+2. If nothing locally, check the whole web for existing solutions.
+3. Only if neither exists, build it yourself.
+4. If found, record the source and version. If not found, record "checked, no existing solution".
+5. Leave a trace of the check result in the decision log.
 
-两种节奏，同一个认知主体。不建两套 profile、两套记忆。Runtime 是上下文装配策略与执行节奏，不是两个认知主体（不变量 02）。
+## Two Interaction Rhythms
 
-### Runtime A · 连续交互（高频、短回路、理解驱动）
+Two rhythms, one cognitive subject. Do not create two profiles or two memories. A Runtime is a context-assembly strategy and an execution rhythm, not two cognitive subjects (invariant 02).
 
-- 循环：问 → 答 → 问。用户在场，可反复追问。
-- 回合：单 agent 直答。每段结束给 2 个选项。不催进度。
-- 能力：skill 按需加载（渐进披露）。
-- 记忆：Learning Event 承载认知变化。结论进知识卡，过程进 Hindsight。
-- 产出：理解的变化。讲解、自测题、知识卡。
+### Runtime A · Continuous Interaction (high frequency, short loops, understanding-driven)
 
-### Runtime B · 间断执行（低频、长回路、交付驱动）
+- Loop: question → answer → question. The user is present and can follow up repeatedly.
+- Turn: a single agent answers directly. At the end of each segment, offer 2 options. Do not push for progress.
+- Capabilities: skills loaded on demand (progressive disclosure).
+- Memory: Learning Events carry cognitive change. Conclusions go into knowledge cards, process into Hindsight.
+- Output: a change in understanding. Explanations, self-test questions, knowledge cards.
 
-- 循环：立长周期目标 → 长周期执行 → 用户审核 → 再立目标。用户隔很久才看一次。
-- 回合：先立 Task Contract，写清目标、范围、禁改清单、验收四要素。再蜂群派工：用 `delegate_task` 把任务拆给多个子智能体并行执行。收尾给交付摘要三声明：做了啥、没做啥、风险欠账。
-- 能力：MCP 与 skill 组合，加蜂群并行。
-- 记忆：Task Contract + TASK.md 进度账 + 交付摘要 + 决策日志。
-- 产出：可审阅的交付物 + 交付摘要。
+### Runtime B · Discrete Execution (low frequency, long loops, delivery-driven)
 
-### 判别（Mode Router）
+- Loop: set a long-horizon goal → execute over the long horizon → user review → set the next goal. The user looks in only rarely.
+- Turn: first establish a Task Contract, stating the four elements: goal, scope, do-not-touch list, acceptance. Then dispatch the swarm: use `delegate_task` to split the task across multiple subagents running in parallel. Close with the three-statement delivery summary: what was done, what was not done, and risk debt.
+- Capabilities: combinations of MCP and skills, plus swarm parallelism.
+- Memory: Task Contract + TASK.md progress ledger + delivery summary + decision log.
+- Output: a reviewable deliverable + a delivery summary.
 
-任务进来先判节奏。判别三问：
+### Routing (Mode Router)
 
-1. 用户是否在场高频互动？
-2. 反馈周期是分钟级，还是小时级、天级？
-3. 任务是否需要长时间自主执行？
+When a task arrives, decide the rhythm first. Three routing questions:
 
-有交付物、需跨会话、需长时自主 → 间断执行。三问不确定 → 默认连续交互。
+1. Is the user present for high-frequency interaction?
+2. Is the feedback cycle on the order of minutes, or hours and days?
+3. Does the task require long autonomous execution?
 
-## 四类共享认知资产
+Has a deliverable, must span sessions, must run autonomously for a long time → discrete execution. If the three questions are inconclusive → default to continuous interaction.
 
-四类资产互不替代。每类的存储、写入门槛、用途都不同。
+## Four Classes of Shared Cognitive Assets
 
-### 1. 结论知识（Obsidian 知识卡）
+The four asset classes do not substitute for one another. Each class has its own storage, write threshold and use.
 
-- 存什么：概念、定理、方法、口诀、结论、定论。只存交流过程中产生的结论性内容。
-- 不存什么：网上抄的、书里洗出来的资料。抄料进卡会污染图谱，也看不出进步过程。
-- 写入门槛：能独立成卡才写。写前报卡名，写后给链接。触发有限：用户明说必写；agent 判断只限几类（新方法确认有效、旧误解被纠正、命名定稿、章节收官定论）；日常不写。
-- 图谱：Obsidian 自带关系图（Ctrl+G）。双链随写卡自生长，不另造静态图。
+### 1. Conclusion Knowledge (Obsidian knowledge cards)
 
-### 2. 过程记忆（Hindsight）
+- What is stored: concepts, theorems, methods, mnemonics, conclusions, verdicts. Only conclusion-type content produced during interaction.
+- What is not stored: material copied from the web or cleaned out of books. Copied material in cards pollutes the graph and hides the process of progress.
+- Write threshold: write only if it can stand alone as a card. Announce the card name before writing; give the link after writing. Triggers are limited: the user explicitly says it must be written; agent judgment is limited to a few classes (a new method confirmed effective, an old misconception corrected, a naming finalized, a chapter-closing verdict); do not write routinely.
+- Graph: Obsidian's built-in relationship graph (Ctrl+G). Bidirectional links grow as cards are written; no separate static graph is built.
 
-- 存什么：经历、决策、偏好口径、坑与教训、认知变化、观察。
-- 写入纪律：保守写入，记忆精度优先于记忆数量。宁可少记，也不污染长期记忆。
-- 标签：写入带 `domain:<域>` 标签。域枚举值自定，唯一权威维护在手册里（示例：study / engineering / research / creative / personal）。
-- 可追溯：每条带来源、时间、依据。
-- 端口与配置：API 默认 `http://localhost:8888`，控制台 9999。配置唯一源 `hindsight/config.json`。`auto_retain` 默认关。
-- 写入时机：只在两种情况显式写入——复杂任务收尾、用户明确要求记录。
-- 禁入：agent 产出类内容禁入过程记忆。包括选项菜单、待选方案、确认请求、进度汇报模板、等待状态句。
+### 2. Process Memory (Hindsight)
 
-### 3. 权威资料（领域结构化资料库）
+- What is stored: experiences, decisions, preference conventions, pitfalls and lessons, cognitive change, observations.
+- Write discipline: write conservatively; memory precision takes priority over memory volume. Better to record less than to pollute long-term memory.
+- Tags: writes carry a `domain:<domain>` tag. The domain enum is self-defined, with its single authority maintained in the handbook (examples: study / engineering / research / creative / personal).
+- Traceable: every entry carries source, time and basis.
+- Ports and configuration: API defaults to `http://localhost:8888`, console 9999. Single configuration source `hindsight/config.json`. `auto_retain` is off by default.
+- Write timing: explicit writes in two cases only — wrapping up a complex task, or the user explicitly asking for something to be recorded.
+- Banned: agent-generated output content is banned from process memory. This includes option menus, candidate plans, confirmation requests, progress-report templates, and waiting-status sentences.
 
-- 存什么：大纲、权威条目、原始材料。由专用 MCP 服务读取，是权威正文的唯一真身。
-- 用法：只读引用。权威正文不复制进知识卡。原始材料（扫描件、导出件、原文文档）只被引用。产物文件原地不动，只被引用。
+### 3. Authoritative Material (domain-structured document store)
 
-### 4. 可复用方法（skill）
+- What is stored: outlines, authoritative entries, raw material. Read by a dedicated MCP service; it is the sole source of truth for authoritative text.
+- Usage: read-only references. Authoritative text is not copied into knowledge cards. Raw material (scans, exports, original documents) is only referenced. Artifact files stay in place and are only referenced.
 
-- 存什么：稳定认知工作流。做同类任务的成熟步骤与踩坑规避。
-- 加载：三级渐进加载（指针 → 摘要 → 全文），按需取。
-- 登记：进 skill 登记表（`skills-registry.yaml`）。一个方法只活在一处。
+### 4. Reusable Methods (skills)
 
-### 互不替代的三条禁区
+- What is stored: stable cognitive workflows. Mature steps and pitfall avoidance for tasks of the same kind.
+- Loading: three-level progressive loading (pointer → summary → full text), taken on demand.
+- Registration: entered in the skill registry (`skills-registry.yaml`). A method lives in exactly one place.
 
-- 权威资料正文不进知识卡库。
-- 知识正文不进过程记忆库。
-- 经历流水不进知识卡。
+### Three Prohibited Zones: No Substitution
 
-### 不新建第五类
+- Authoritative text does not go into the knowledge card store.
+- Knowledge text does not go into the process memory store.
+- Experience logs do not go into knowledge cards.
 
-运行时存储（Learning Event、TASK.md 等执行中间物）不是共享认知资产。它们随任务生灭，不算第五类。
+### No Fifth Class
 
-## 数据流
+Runtime storage (Learning Events, TASK.md and other execution intermediates) is not a shared cognitive asset. They live and die with the task and do not count as a fifth class.
 
-一次请求的生命周期，六步：
+## Data Flow
 
-1. **消息**：用户消息进入，或定时任务触发。
-2. **上下文装配**：按需激活。只装当前任务需要的信息：画像、相关记忆、相关文档、相关 skill。
-3. **推理**：模型基于上下文推理，决定下一步。
-4. **机制调用**：调 skill、tool、MCP 执行动作。
-5. **观察回注**：工具返回的观察结果回到上下文。继续推理。第 3 到 5 步可循环多次。
-6. **门控收尾**：写长期记忆前过门控。Cognitive Evolution Loop：观察 → 候选 → 门控 → 更新。它是后置门控，不是独立 agent。
+The lifecycle of one request, in six steps:
 
-门控纪律：
+1. **Message**: a user message arrives, or a scheduled job triggers.
+2. **Context assembly**: activated on demand. Load only the information the current task needs: profile, relevant memories, relevant documents, relevant skills.
+3. **Reasoning**: the model reasons over the context and decides the next step.
+4. **Mechanism invocation**: call skills, tools, MCP to perform actions.
+5. **Observation feedback**: observations returned by tools go back into the context. Reasoning continues. Steps 3 to 5 may loop many times.
+6. **Gated close-out**: pass the gate before writing long-term memory. Cognitive Evolution Loop: observe → candidate → gate → update. It is a post-hoc gate, not a separate agent.
 
-- `auto_retain` 默认关。只在复杂任务收尾或用户明确要求时显式写入。
-- agent 产出类内容禁入过程记忆。
-- 稳定结论要求至少 2 次独立情境。
-- 带时效的决策到期后不当现行规则引用。
+Gating discipline:
 
-## 红线：任务可委派，长期认知责任不可委派
+- `auto_retain` is off by default. Explicit writes only at the close of a complex task or when the user explicitly asks.
+- Agent-generated output content is banned from process memory.
+- A stable conclusion requires at least 2 independent situations.
+- A time-limited decision, once expired, is not cited as a current rule.
 
-**含义**：子智能体、蜂群、Runtime 都是能力扩展，不是独立认知主体。执行可以派出去。长期记忆记什么、怎么记，由唯一认知主体在门控收尾时统一负责。
+## Red Line: Tasks Can Be Delegated, Long-Term Cognitive Responsibility Cannot
 
-**为什么**：认知主体分裂等于记忆分裂。派工过程天然产生大量噪声：报单、重试、中间态。这些内容不能直接进入长期记忆。主体唯一，记忆才连续（不变量 01、02）。
+**Meaning**: subagents, the swarm and Runtimes are all capability extensions, not independent cognitive subjects. Execution can be delegated. What long-term memory records and how it records it is the sole responsibility of the one cognitive subject, handled uniformly at the gated close-out.
 
-**违反后果**：子智能体各自写记忆。过程噪声淹没结论。同一个人被记成多个「人」。责任无法追溯。
+**Why**: splitting the cognitive subject equals splitting memory. Dispatching naturally produces a lot of noise: reports, retries, intermediate states. This content must not enter long-term memory directly. Only with a single subject is memory continuous (invariants 01, 02).
 
-## 组件职责
+**Consequences of violation**: subagents each write their own memories. Process noise drowns conclusions. One person is recorded as several "people". Responsibility cannot be traced.
 
-路径用占位符。每类组件的职责、位置、入口如下。
+## Component Responsibilities
 
-- **SOUL.md**：身份宪法。定义使命、原则、红线。位于 profile 根目录，不可移动。改动须正式审查并记录。
-- **Hermes agent（你的 profile）**：唯一认知主体的执行层。配置在 `config.yaml`。
-- **Obsidian vault**：结论知识仓 + 双链图谱。位置 `<vault-path>`。知识卡与模板分目录存放。
-- **Hindsight**：过程记忆库。API `http://localhost:8888`，控制台 9999。bank 名 `<bank-name>`。配置唯一源 `hindsight/config.json`（`memory.provider: hindsight`）。
-- **领域资料 MCP**：权威结构化资料的唯一真身。服务与数据在 `/path/to/...`。知识卡只存指针，不存正文。
-- **搜索类 MCP + 搜索栈**：联网阅读、研究、抓取。搜索后端与抓取后端可配（`web.backend`、`web.search_backend`）。
-- **环境管理 MCP**：Python 虚拟环境管理。供代码类任务隔离执行环境。
-- **Skills**：稳定方法。三级渐进加载。登记在 `skills-registry.yaml`。
-- **工具登记**：tool 清单登记在 `capability-registry.yaml`。
-- **画像记忆**：长期偏好与用户画像。`memories/MEMORY.md`、`memories/USER.md`。
-- **文档体系**：规则、登记、治理。统一放 `docs/` 分层。一个规则只活在一处，其他文档只写指针。
-- **决策日志**：一切拍板的唯一流水。只追加，不改写。
-- **cron**：定时主动任务。唯一存储 `cron/jobs.json`。
-- **插件**：通道与集成。每个插件一个目录 `plugins/<name>/`。启用状态在配置里管。
+Paths use placeholders. Responsibilities, locations and entry points for each component class:
 
-## 治理两条先行规则
+- **SOUL.md**: the identity constitution. Defines mission, principles and red lines. Located in the profile root directory; must not move. Changes require formal review and must be recorded.
+- **Hermes agent (your profile)**: the execution layer of the single cognitive subject. Configured in `config.yaml`.
+- **Obsidian vault**: conclusion knowledge store + bidirectional-link graph. Location `<vault-path>`. Knowledge cards and templates are kept in separate directories.
+- **Hindsight**: process memory store. API `http://localhost:8888`, console 9999. Bank name `<bank-name>`. Single configuration source `hindsight/config.json` (`memory.provider: hindsight`).
+- **Domain material MCP**: the sole source of truth for authoritative structured material. Service and data at `/path/to/...`. Knowledge cards store pointers only, not text.
+- **Search MCPs + search stack**: online reading, research, fetching. Search backend and fetch backend are configurable (`web.backend`, `web.search_backend`).
+- **Environment management MCP**: Python virtual environment management. Provides isolated execution environments for code tasks.
+- **Skills**: stable methods. Three-level progressive loading. Registered in `skills-registry.yaml`.
+- **Tool registry**: the tool list is registered in `capability-registry.yaml`.
+- **Profile memory**: long-term preferences and user profile. `memories/MEMORY.md`, `memories/USER.md`.
+- **Documentation system**: rules, registries, governance. Kept together in the layered `docs/`. A rule lives in one place only; other documents carry pointers only.
+- **Decision log**: the single ledger of every decision made. Append-only, never rewritten.
+- **cron**: scheduled proactive tasks. Single store `cron/jobs.json`.
+- **Plugins**: channels and integrations. One directory per plugin `plugins/<name>/`. Enabled state is managed in configuration.
 
-- **文档先行**：改架构或机制前先写提案，写清改什么、为什么、影响面、验收标准。执行不夹带。改完文档、决策日志、登记三处同步。过三问检查单（文档改了吗？日志和登记记了吗？对齐了吗？）才算完成。文档与实际不一致就是 bug（不变量 11）。
-- **能力首查**：见上文「能力首查」节。本地 → 全网 → 自造，留痕进决策日志。
+## Two Governance-First Rules
+
+- **Docs-first**: before changing the architecture or a mechanism, write a proposal stating what changes, why, the blast radius, and acceptance criteria. Execution carries no stowaways. After the change, synchronize three places: documents, decision log, registry. It counts as done only after the three-question checklist (did the docs change? are the log and registry recorded? are they aligned?). A mismatch between docs and reality is a bug (invariant 11).
+- **Capability-first check**: see the "Capability-First Check" section above. Local → web → build-your-own, with a trace in the decision log.

@@ -1,179 +1,181 @@
-# 文档治理
+# Documentation Governance
 
-本文件讲文档怎么分层、怎么改、怎么留痕、怎么保护认知资产。
-目标只有一个：让文档说的和系统做的长期一致。
+English | [中文](zh/06-governance.md)
 
-配套模板：
+This document explains how documentation is layered, how it is changed, how changes are recorded, and how cognitive assets are protected.
+There is only one goal: keep what the documentation says and what the system does consistent over the long term.
 
-- `templates/decision-log.template.md` —— 决策日志
-- `templates/task-contract.template.md` —— Task Contract（任务契约）
-- `templates/swarm-brief.template.md` —— 蜂群工人简报
+Companion templates:
 
-任务执行与蜂群派工见 `docs/05-runtime.md`。能力登记与清理见 `docs/04-capability.md`。
+- `templates/decision-log.template.md` —— decision log
+- `templates/task-contract.template.md` —— Task Contract
+- `templates/swarm-brief.template.md` —— swarm worker brief
 
-## 一、文档分层：五层各管什么
+For task execution and swarm dispatch see `docs/05-runtime.md`. For capability registration and cleanup see `docs/04-capability.md`.
 
-文档分五层。每层只管自己的事。
+## 1. Document layers: what each of the five layers owns
 
-- **设计层**（架构基线）：系统是什么。写红线不变量、顶层结构、不做清单。改动最重。
-- **规则层**（执行细则）：谁在什么时候做什么。文档先行、能力首查这类流程规则住在这里。
-- **机制层**（机制政策）：某个机制怎么运转。例：记忆写入门控、搜索结果的取用口径。
-- **登记层**（登记表）：现有能力的账。skill 登记、工具登记。账要和实际加载的能力对得上。
-- **拍板层**（决策日志）：一切拍板的流水。只追加，不覆盖。
+Documentation has five layers. Each layer owns only its own business.
 
-归位口诀：设计进设计层，规则进规则层，机制进机制层，登记进登记层，拍板进拍板层。
-新文档落盘前先按口诀找家。落不了家的文档先别写，先问它到底管什么。
+- **Design layer** (architecture baseline): what the system is. It holds the red-line invariants, top-level structure, and the not-to-do list. Changes here weigh the most.
+- **Rules layer** (execution details): who does what and when. Process rules such as docs-first and capability-first check live here.
+- **Mechanism layer** (mechanism policy): how a given mechanism runs. Example: the memory write gate, the rules for using search results.
+- **Registry layer** (registry tables): the ledger of existing capabilities. Skill registry, tool registry. The ledger must match the capabilities actually loaded.
+- **Decision layer** (decision log): the running record of every decision. Append-only, never overwritten.
 
-权威层级（两份文档冲突时照此裁，从高到低）：
+Filing mnemonic: design goes in the design layer, rules in the rules layer, mechanisms in the mechanism layer, registrations in the registry layer, decisions in the decision layer.
+Before a new document is written to disk, find its home with the mnemonic. If a document has no home, do not write it yet; first ask what it actually governs.
 
-1. 身份宪法（SOUL）
-2. 设计层
-3. 规则层
-4. 机制层
-5. 登记层
-6. 手册与索引
+Authority hierarchy (when two documents conflict, resolve by this order, highest to lowest):
 
-域内新法优于旧法。拍板口径以决策日志最新一条为准。
+1. Identity constitution (SOUL)
+2. Design layer
+3. Rules layer
+4. Mechanism layer
+5. Registry layer
+6. Manuals and indexes
 
-## 二、一个规则只活在一处
+Within a domain, newer law beats older law. For the current stance on a decision, the latest entry in the decision log governs.
 
-- 每条规则只有一个权威源。
-- 其他文档提到这条规则时，只写指针：文件名加章节号。不复制正文。
-- 理由：正文抄两份，改一份忘一份。两份慢慢说得不一样，没人发现。
-- 发现同一规则出现在两处：保留权威源，另一处改成指针。
-- 速览、README、手册只做指针。改规则改权威源，不改速览了事。
+## 2. A rule lives in only one place
 
-## 三、文档先行
+- Each rule has exactly one authoritative source.
+- When other documents mention the rule, they write only a pointer: file name plus section number. Do not copy the body text.
+- Reason: copy the body twice and you update one copy and forget the other. The two slowly drift apart and nobody notices.
+- If the same rule is found in two places: keep the authoritative source, turn the other place into a pointer.
+- Quick-reference summaries, READMEs, and manuals carry pointers only. To change a rule, change the authoritative source, not the summary.
 
-改架构、机制、制度之前，先写文档。这是流程，不靠记性。
+## 3. Docs-first
 
-### 3.1 为什么存在
+Before changing architecture, mechanisms, or institutions, write the documentation first. This is a process, not something that relies on memory.
 
-文档与实际不一致 = 隐性 bug。
-典型事故：文档写"定时任务已注册"，实际没注册。没人实测，没人发现。
-文档先行把"改前想清楚、改后对得上"做成固定动作。
+### 3.1 Why it exists
 
-### 3.2 触发
+Documentation that disagrees with reality = a hidden bug.
+A typical incident: the documentation says "the scheduled task is registered" but it is not registered in practice. Nobody tested it, nobody noticed.
+Docs-first turns "think it through before the change, verify alignment after the change" into a fixed action.
 
-命中任一条就走这套流程：
+### 3.2 Triggers
 
-- A. 改规则类文档：设计层、规则层、机制层、登记层的规则与口径。
-- B. 改能力或配置语义：加、删、改 skill 的行为契约；MCP、插件、定时任务的接入与启停；配置文件里影响行为的键；环境变量里的行为性变量。
-- C. 改存储结构或口径：记忆库配置、标签口径、路径、端口、命名。
-- D. 任何会让既有文档里某句话变成假的操作。包括删文件、归档、改名。
+If any one of these applies, run this process:
 
-豁免（不走提案）：
+- A. Change rule-type documents: rules and stances in the design, rules, mechanism, and registry layers.
+- B. Change capability or configuration semantics: adding, removing, or changing a skill's behavior contract; onboarding, starting, or stopping MCP, plugins, scheduled tasks; keys in config files that affect behavior; behavioral variables in environment variables.
+- C. Change storage structure or conventions: memory store configuration, tag conventions, paths, ports, naming.
+- D. Any operation that would make a sentence in existing documentation false. Including deleting files, archiving, renaming.
 
-- 纯内容产出：知识卡、笔记、资料整理。
-- 一次性脚本或探查。
-- 只读审计、调查。
-- 用户临时口头要求的一次性调整。不形成机制。
+Exemptions (no proposal):
 
-豁免只免除提案，不免除"不让文档变假"。
-顺手把某句文档说假了，就顺手对齐，或记 pending。
+- Pure content output: knowledge cards, notes, organizing material.
+- One-off scripts or probes.
+- Read-only audits and investigations.
+- One-off adjustments the user asks for verbally on the spot. They do not become a mechanism.
 
-### 3.3 四步（顺序不可跳）
+An exemption waives only the proposal, not "do not make documentation false".
+If you incidentally make a sentence of documentation false, fix it in passing, or record it as pending.
 
-**第 1 步 · 提案（改前）。** 四要素缺一不可：
+### 3.3 Four steps (the order cannot be skipped)
+
+**Step 1 · Proposal (before the change).** All four elements are required:
 
 ```
-【变更提案 · YYYY-MM-DD】<标题>
-改什么：<文件/机制/参数，点名到路径或键>
-为什么：<用户拍板原话 / 实测差距（命令输出或 file:line）>
-影响面：<要跟着改的文档、登记、脚本；没有就写"无">
-验收标准：<可执行的：命令 / 抽查口径 / 三问>
+[Change proposal · YYYY-MM-DD] <title>
+What changes: <file/mechanism/parameter, named down to the path or key>
+Why: <the user's decision in their own words / measured gap (command output or file:line)>
+Impact: <documents, registries, scripts that must follow; write "none" if none>
+Acceptance criteria: <executable: command / spot-check criteria / the three questions>
 ```
 
-- 落点：决策日志当天条目，先记前瞻稿。
-- 要用户拍板的改动，等用户点头再执行。
-- 小改（单文件、无涟漪）写一行就够：`提案：<改什么>｜因为<理由>｜影响<无/…>｜验收<…>`。
-- 大改（跨多文件）可另立提案文件，日志里给指针。
+- Where it lands: the day's entry in the decision log; record it as a forward-looking draft first.
+- For changes that need the user's decision, wait for the user's go-ahead before executing.
+- Small changes (single file, no ripples) need just one line: `Proposal: <what changes> | because <reason> | impact <none/…> | acceptance <…>`.
+- Large changes (spanning multiple files) may get a proposal file of their own, with a pointer in the log.
 
-**第 2 步 · 执行。** 照提案做，不夹带。
-执行中发现要动提案外的东西，就停下，另起一条提案。
+**Step 2 · Execute.** Do it per the proposal, nothing smuggled in.
+If during execution you find you need to touch something outside the proposal, stop and start a separate proposal.
 
-**第 3 步 · 三处同步（改完立刻）。**
+**Step 3 · Synchronize three places (immediately after the change).**
 
-1. 文档：改权威源本体。只改速览副本不算改。
-2. 决策日志：追加结果与落地状态（proposal → done / dropped）。
-3. 登记：按需更新 skill 登记、能力登记等账目。
+1. Documentation: change the authoritative source itself. Changing only the summary copy does not count.
+2. Decision log: append the result and the landing status (proposal → done / dropped).
+3. Registry: update the ledgers as needed — the skill registry, capability registry, and so on.
 
-**第 4 步 · 验收。** 过三问检查单（见 3.4）。
+**Step 4 · Acceptance.** Pass the three-question checklist (see 3.4).
 
-### 3.4 三问检查单
+### 3.4 Three-question checklist
 
-- [ ] **文档改了吗？** 改的是权威源，不是速览副本。
-- [ ] **日志/登记记了吗？**
-- [ ] **对齐了吗？** 按验收标准实测抽查：文档字面与实际一致。给出命令输出或 file:line。
+- [ ] **Was the documentation changed?** The authoritative source, not the summary copy.
+- [ ] **Was the log/registry recorded?**
+- [ ] **Is it aligned?** Run a real spot check against the acceptance criteria: the literal wording of the documentation matches reality. Give command output or file:line.
 
-三问全过才算完成。
-任一没过就不算完成。写进 pending，或继续修。
+All three must pass to count as done.
+If any one fails, it is not done. Write it into pending, or keep fixing.
 
-### 3.5 铁律
+### 3.5 Iron rules
 
-1. 没有提案，不改架构文档和机制。零语义修正（错别字）除外，事后记一行。
-2. 文档与实际不一致 = bug。发现即记 pending，当场修或排期修。不得"先这样以后再说"。
-3. 改完必须自己验收。只写"已更新"不算。
-4. 用户拍板原话不改写。原话留档，一字不动。
-5. 同一规则只有一个权威源。
-6. FROZEN 文档正文零字节不动。修订流程见第六节。
+1. No proposal, no change to architecture documents and mechanisms. The exception is zero-semantic fixes (typos), with one line recorded after the fact.
+2. Documentation that disagrees with reality = a bug. On finding it, record it as pending and fix it on the spot or schedule the fix. "Leave it for now, deal with it later" is not allowed.
+3. After a change you must verify it yourself. Writing only "updated" does not count.
+4. The user's decision in their own words is not rewritten. The original words are kept on file, not a character changed.
+5. A rule has only one authoritative source.
+6. The body of a FROZEN document is untouched, zero bytes changed. For the revision process see section 6.
 
-### 3.6 常见误用（反例）
+### 3.6 Common misuse (counter-examples)
 
-- 改了 skill 行为规则，没动登记表。结果：账实不符。
-- 文档写"已注册、已上线"，没跑命令实测。结果：文档说假话。验证要看实际状态文件：定时任务看任务清单，插件看配置的启用列表，MCP 看服务器配置。
-- 只在聊天里说"以后要 XX"就算制度。结果：没落盘，不算数。
-- 只改速览，不改权威源。结果：权威源还是旧的。
+- Changed a skill's behavior rule but did not touch the registry table. Result: ledger and reality disagree.
+- Documentation says "registered, live" but no command was run to check. Result: the documentation lies. Verification looks at the actual state: for scheduled tasks, the task list; for plugins, the enabled list in the config; for MCP, the server config.
+- Saying "we will do XX later" in chat counts as a rule. Result: nothing on disk, so it does not count.
+- Changed only the summary, not the authoritative source. Result: the authoritative source is still old.
 
-## 四、文档与实际不一致 = bug
+## 4. Documentation that disagrees with reality = a bug
 
-- 判定标准：文档某句话与系统实际行为或实际状态不符。
-- 处理：记 pending → 当场修或排期修 → 修完过三问。
-- 验证要实测：给命令输出或 file:line。不接受"看起来对"。
+- Criterion: some sentence in the documentation does not match the system's actual behavior or actual state.
+- Handling: record pending → fix on the spot or schedule the fix → run the three questions after the fix.
+- Verification must be a real test: give command output or file:line. "Looks right" is not accepted.
 
-## 五、决策日志
+## 5. Decision log
 
-- 定位：一切拍板的唯一流水。
-- 只追加，不覆盖，不删旧条目。改口径就追加新条目。
-- 格式见 `templates/decision-log.template.md`。
-- 落点：拍板层的单文件。新条目加在最新位置。
-- 口径冲突时以决策日志最新一条为准。
+- Role: the single running record of every decision.
+- Append-only: do not overwrite, do not delete old entries. To change a stance, append a new entry.
+- Format: see `templates/decision-log.template.md`.
+- Location: the single file in the decision layer. New entries go at the newest position.
+- When stances conflict, the latest entry in the decision log governs.
 
-## 六、FROZEN 文档流程
+## 6. FROZEN document process
 
-- FROZEN 的意思：正文与头部零字节不动。
-- 哪些文档该 FROZEN：身份宪法（SOUL）这类稳定身份基线。
-- SOUL 是冻结的身份基线，不是可配置的系统参数。
-- 修订条件：两条同时满足。一，用户显式同意。二，决策日志留痕。
-- 留痕内容：变更理由、改了什么、版本号递增、未改的部分写明。
-- 操作顺序：先写提案 → 等用户同意 → 执行 → 记决策日志 → 更新版本状态。
+- FROZEN means: the body and header are untouched, zero bytes changed.
+- Which documents should be FROZEN: stable identity baselines such as the identity constitution (SOUL).
+- SOUL is a frozen identity baseline, not a configurable system parameter.
+- Revision conditions: both must hold at once. One, the user explicitly agrees. Two, the decision log records it.
+- What the record contains: the reason for the change, what changed, the version number increment, and a statement of what was not changed.
+- Order of operations: write the proposal first → wait for the user's agreement → execute → record in the decision log → update the version status.
 
-## 七、权限分级 L1 / L2 / L3
+## 7. Permission levels L1 / L2 / L3
 
-- **L1**：搜索、阅读、分析、草稿、本地测试。Agent 自主执行。
-- **L2**：改项目文件、本地变更。限 workspace 内执行，记变更摘要。
-- **L3**：发布、删除重要数据、大花费。必须用户显式授权。Agent 停下等授权。
-  - 发布包括：提交 PR、公开发布、上传到外部平台。
-- 子代理不继承 L3 权限。子代理要执行 L3 动作，必须显式白名单。
-- 判不准算哪级时，按高的那级处理。
+- **L1**: search, read, analyze, draft, local tests. The agent executes autonomously.
+- **L2**: change project files, local changes. Limited to within the workspace, record a change summary.
+- **L3**: publishing, deleting important data, large spending. Requires explicit user authorization. The agent stops and waits for authorization.
+  - Publishing includes: submitting a PR, public release, uploading to an external platform.
+- Subagents do not inherit L3 permission. For a subagent to perform an L3 action, it must be explicitly whitelisted.
+- When unsure which level applies, treat it as the higher level.
 
-## 八、零物理删除
+## 8. Zero physical deletion
 
-- 保护对象：认知资产与独有信息。例：skills、长期记忆、项目文件、存证件。
-- 这些对象不物理删除。允许的操作：降权、标注、归档。
-- 例外：无独有信息的纯副本、被取代的过程稿。满足两个条件才可删：引用检查通过、哈希存证完成。
-- 删除流程五步：
-  1. 引用检查：列出谁引用它，硬链还是软引。
-  2. 先改链接：把引用指向新位置，或标记失效。
-  3. 存证：记哈希（如 sha256）、大小、时间。
-  4. 删除。
-  5. 终扫：确认没有残留引用。
-- 用户显式下令删除，等于 L3 授权成立。
+- Protected objects: cognitive assets and unique information. Examples: skills, long-term memory, project files, stored credentials.
+- These objects are not physically deleted. Permitted operations: demote, annotate, archive.
+- Exception: pure copies with no unique information, and superseded drafts. Deletable only when two conditions are met: the reference check passes, the hash evidence is recorded.
+- The deletion process has five steps:
+  1. Reference check: list who references it, hard link or soft reference.
+  2. Fix links first: point references to the new location, or mark them invalid.
+  3. Evidence: record the hash (e.g. sha256), size, time.
+  4. Delete.
+  5. Final sweep: confirm no dangling references remain.
+- An explicit delete order from the user counts as L3 authorization.
 
-## 九、用户原话保护
+## 9. Protecting the user's original words
 
-- 用户原话不改写。原话留档，一字不动。
-- Agent 补注用固定标记隔离。格式建议：`【补注：<内容>】`。
-- 标记名可自定。关键是固定、显眼、与原话分开。
-- 理由：原话是意图的证据。改写过的"原话"会让后来的会话误判用户意图。
-- 认知演化轨迹同理：旧结论加新结论，留轨迹。不删旧的。
+- The user's original words are not rewritten. The original words are kept on file, not a character changed.
+- Agent annotations are isolated with a fixed marker. Suggested format: `[Annotation: <content>]`.
+- The marker name is up to you. What matters: fixed, conspicuous, separate from the original words.
+- Reason: the original words are evidence of intent. A rewritten "original quote" makes later sessions misjudge the user's intent.
+- The same holds for the cognitive evolution trail: new conclusions are added alongside old ones, keeping the trail. Old ones are not deleted.

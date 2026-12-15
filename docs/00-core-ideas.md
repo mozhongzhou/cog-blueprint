@@ -1,112 +1,114 @@
-# 00 · 核心思想：机制与插槽
+# 00 · Core Ideas: Mechanisms and Slots
 
-> 地位：整套方案的**机制层权威**。本文讲"这是什么、为什么、换件怎么办"。
-> 心法一句话：**机制是本体，组件是插槽。** 工具随便换，方法不动。
-> 读法：先读本文，再读 `AGENT.md` 开工。细节权威在 01–08，本文不重复它们的正文，只给速览加指针。
+English | [中文](zh/00-core-ideas.md)
 
-## 一、这套方案是什么
+> Role: the **mechanism-layer authority** for the whole blueprint. This document covers "what this is, why it exists, and what to do when a part is swapped."
+> The maxim in one line: **Mechanisms are the substance; components are slots.** Swap tools freely; the method does not move.
+> How to read: read this document first, then open `AGENT.md` to start work. The authoritative details are in 01–08; this document does not repeat their body text, only gives an at-a-glance view plus pointers.
 
-这是一套**使用 agent 的方法**：把 AI 助手养成随时间成长的认知伙伴——它记得你的经验、守得住边界、随使用越来越懂你，而不是每次会话从零开始的工具人。
+## 1. What This Blueprint Is
 
-它解决通用 agent 的三个结构性缺陷：
+This is a **method for using an agent**: grow an AI assistant into a cognitive partner that grows over time — it remembers your experience, holds its boundaries, understands you better the more you use it, rather than being a mere tool that starts from zero every session.
 
-1. **失忆**：会话结束，学到的东西、踩的坑、纠正的误解全部蒸发。
-2. **失真**：结论和流水搅在一起，抄来的资料和自己的理解分不开，检索出来一锅粥。
-3. **失范**：规则散落各处，改一处忘三处，文档说的和系统做的慢慢脱节，没人发现。
+It solves three structural defects of general-purpose agents:
 
-对应六机制（速览，权威正文见各文档）：
+1. **Amnesia**: when a session ends, everything learned, every pitfall hit, every misunderstanding corrected evaporates.
+2. **Distortion**: conclusions and logs are stirred together, copied material cannot be told apart from your own understanding, and retrieval turns into a mush.
+3. **Normlessness**: rules are scattered in many places, change one and forget three, and what the docs say and what the system does slowly drift apart with nobody noticing.
 
-| 缺陷 | 机制 | 权威 |
+These correspond to six mechanisms (at a glance; for the authoritative body text see each document):
+
+| Defect | Mechanism | Authority |
 |---|---|---|
-| 失忆 | 认知连续性、演化轨迹 | `01` 不变量 01/07、`03` §7 |
-| 失真 | 双存储判别、写入门控、单份原则 | `03` §1–§5、`04` §5 |
-| 失范 | 双运行时、治理闭环 | `05`、`06` |
+| Amnesia | cognitive continuity, evolution trail | `01` invariants 01/07, `03` §7 |
+| Distortion | dual-store discrimination, write gate, single-source rule | `03` §1–§5, `04` §5 |
+| Normlessness | dual runtime, governance loop | `05`, `06` |
 
-## 二、心法：机制是本体，组件是插槽
+## 2. The Maxim: Mechanisms Are the Substance, Components Are Slots
 
-- **机制**：不随工具变化的行为规则。判别"这是结论还是过程"、写入前过四问、旧认知留轨迹、一个规则只活在一处、大活立契约、改规则先提案——这些与任何软件无关。
-- **组件**：插槽的现役实现。工具会死、会改条款、会涨价、会跑路。机制和数据要活得比工具长。
-- **契约**：每个插槽定义"必须提供什么能力"。实现满足契约就能上岗，不满足就换。
-- **数据主权**：你的认知资产是纯文本与结构（markdown 卡片+双链、带标签的记忆事实、文本文档），不锁死在任何工具的专有格式里。换件 = 导数据 + 换渲染，机制照转。
+- **Mechanism**: a behavioral rule that does not change with the tool. Telling "is this a conclusion or a process", passing the four questions before writing, leaving a trail for old cognition, one rule living in only one place, establishing a contract for large jobs, proposing before changing a rule — none of these have anything to do with any software.
+- **Component**: the current implementation of a slot. Tools die, change their terms, raise prices, and run away. Mechanisms and data must live longer than tools.
+- **Contract**: each slot defines "what capability it must provide". An implementation that satisfies the contract can take the job; one that does not is replaced.
+- **Data sovereignty**: your cognitive assets are plain text and structure (markdown cards + bidirectional links, tagged memory facts, text documents), not locked into any tool's proprietary format. Swapping a part = export data + swap the renderer; the mechanisms keep running.
 
-## 三、四个插槽的契约
+## 3. Contracts of the Four Slots
 
-### 3.1 知识层插槽（结论知识的存放与渲染）
+### 3.1 Knowledge-Layer Slot (storing and rendering conclusion knowledge)
 
-- 职责：存"脱离当天语境仍成立"的结论，渲染出可浏览的知识结构。
-- 契约（必备能力）：
-  1. 卡片化：一卡一条结论，抽掉上下文单独可读。
-  2. 双链：显式引用，支持成对回链。
-  3. 可检索：按名、按全文。
-  4. 可渲染关系：从双链渲染出关系图。
-  5. 纯文本存储：整个知识库是一个普通文件夹，可拷贝、可进 git。
-- 现役实现：**Obsidian**。它在本方案里的角色就是一个**知识渲染器**——读 markdown 与双链，出图谱。随时可换。
-- 换件候选：任何"markdown + 链接 + 出图"的组合。其他双链笔记工具、git 仓库 + 静态站点生成器 + 脚本出图，都能当这个插槽。
-- 换件步骤：知识库就是一个文件夹。新工具指向同一文件夹 → 验双链可跳、图谱可出 → 完成。**知识卡本身就是迁移单位，没有导出损耗。**
+- Responsibility: store conclusions that "still hold when detached from the context of the day", and render a browsable knowledge structure.
+- Contract (required capabilities):
+  1. Card-based: one card, one conclusion; readable on its own when the context is stripped away.
+  2. Bidirectional links: explicit references, supporting paired backlinks.
+  3. Searchable: by name, by full text.
+  4. Renderable relationships: render a relationship graph from the bidirectional links.
+  5. Plain-text storage: the entire knowledge base is an ordinary folder that can be copied and put into git.
+- Current implementation: **Obsidian**. Its role in this blueprint is exactly that of a **knowledge renderer** — it reads markdown and bidirectional links and produces a graph. Replaceable at any time.
+- Replacement candidates: any combination of "markdown + links + graph output". Other bidirectional-link note tools, a git repository + static site generator + a graphing script, can all fill this slot.
+- Replacement steps: the knowledge base is just a folder. Point the new tool at the same folder → verify that bidirectional links jump and the graph renders → done. **The knowledge card itself is the migration unit; there is no export loss.**
 
-### 3.2 记忆层插槽（过程记忆）
+### 3.2 Memory-Layer Slot (process memory)
 
-- 职责：存"发生过什么"——决定、偏好口径、坑与教训、认知变化、观察。
-- 契约（必备能力）：
-  1. 写入接口（retain 语义）：把带标签的事实写进长期记忆。
-  2. 检索接口（recall 语义）：找具体历史、具体事实。
-  3. 综合接口（reflect 语义）：跨事件归纳长期模式。
-  4. 可挂写入引导词：治噪的第一道闸（见 `03` §5）。
-  5. 可导出：全量导出带标签事实。
-- 现役实现：**Hindsight**（本地 API + bank）。
-- 换件候选：任何"带标签事实 + 语义检索"的存储——记忆服务、向量库加脚本、甚至结构化日志加检索脚本。
-- 换件步骤：全量导出（含心智模型与指令）→ 导入新后端 → 校验条数 + 探针召回 → 改配置指向 → 过 `08` 验收。
-- **最容易丢的东西是引导词，不是数据。** 引导词决定记忆质量，迁移时先导它。
+- Responsibility: store "what happened" — decisions, preference framings, pitfalls and lessons, cognitive changes, observations.
+- Contract (required capabilities):
+  1. Write interface (retain semantics): write tagged facts into long-term memory.
+  2. Retrieval interface (recall semantics): find specific history, specific facts.
+  3. Synthesis interface (reflect semantics): induce long-term patterns across events.
+  4. Attachable write-guidance prompt: the first gate for noise control (see `03` §5).
+  5. Exportable: export the full set of tagged facts.
+- Current implementation: **Hindsight** (local API + bank).
+- Replacement candidates: any store of "tagged facts + semantic retrieval" — a memory service, a vector store plus a script, or even structured logs plus a retrieval script.
+- Replacement steps: full export (including mental models and directives) → import into the new backend → verify record count + probe recall → change the config to point at it → pass the acceptance checks in `08`.
+- **The easiest thing to lose is the guidance prompt, not the data.** The guidance prompt determines memory quality; export it first when migrating.
 
-### 3.3 执行层插槽（agent 运行时）
+### 3.3 Execution-Layer Slot (agent runtime)
 
-- 职责：会话、推理调度、工具调用、子代理派工、skill 加载。
-- 契约（必备能力）：
-  1. skill 按需加载（渐进披露）。
-  2. 工具调度与 MCP 接入。
-  3. 子代理派工（蜂群的前提，见 `05`）。
-  4. 配置与文档可版本化（profile 是一个可进 git 的目录）。
-  5. 记忆层可挂接。
-- 现役实现：**Hermes Agent**（profile 制）。
-- 换件候选：任何有"技能/工具/子代理"概念的 agent 框架。
-- 换件注意：SOUL、文档、skill 都是纯文本。跨框架迁移 = 搬目录 + 改 frontmatter 适配。
+- Responsibility: sessions, inference scheduling, tool calls, subagent dispatch, skill loading.
+- Contract (required capabilities):
+  1. On-demand skill loading (progressive disclosure).
+  2. Tool scheduling and MCP integration.
+  3. Subagent dispatch (the precondition for the swarm, see `05`).
+  4. Versionable configuration and documentation (a profile is a directory that can go into git).
+  5. Attachable memory layer.
+- Current implementation: **Hermes Agent** (profile-based).
+- Replacement candidates: any agent framework that has the notion of "skills / tools / subagents".
+- Replacement note: SOUL, docs, and skills are all plain text. Cross-framework migration = move directories + adjust frontmatter to fit.
 
-### 3.4 感知层插槽（外部信息）
+### 3.4 Perception-Layer Slot (external information)
 
-- 职责：搜索、抓取、阅读外部资料。
-- 契约：搜得到、抓得下、读得懂；**产物不自动进任何长期存储**，先由主体判断价值。
-- 现役实现：搜索栈（搜索后端 + 抓取后端 + 阅读工具）。
-- 换件：随 API 生态随便换。机制无涉。
+- Responsibility: searching, fetching, and reading external material.
+- Contract: findable, fetchable, readable; **outputs never enter any long-term store automatically** — the principal first judges their value.
+- Current implementation: the search stack (search backend + fetch backend + reading tool).
+- Replacement: swap freely with the API ecosystem. The mechanisms are unconcerned.
 
-## 四、换件指引总则（避坑）
+## 4. General Rules for Swapping Parts (Pitfall Avoidance)
 
-1. 换件三步：**定契约 → 导数据 → 验闭环**。验闭环 = 写入一条、召回一次、渲染一次，三样都成才算迁移完。
-2. 数据主权检查单：知识是纯文本吗？记忆可全量导出吗？配置是文本吗？任何一样被锁进专有格式，就是设计错了，先解决它再谈换件。
-3. 迁移完过 `docs/08-replication.md` 十条验收。不过验收不算迁移完成。
-4. 写你自己的文档时，规则写"记忆层/知识层"，不写工具名。工具名只出现在"现役实现"和配置手册里。
+1. Three steps for a swap: **define the contract → export the data → verify the loop**. Verifying the loop = write one record, recall it once, render once; only when all three succeed is the migration complete.
+2. Data sovereignty checklist: Is the knowledge plain text? Can memory be exported in full? Is the configuration text? If any one of these is locked in a proprietary format, the design is wrong — fix that first before talking about swapping parts.
+3. After a migration, pass the ten acceptance checks in `docs/08-replication.md`. Without passing acceptance, the migration is not complete.
+4. When writing your own documents, write "memory layer / knowledge layer" in rules, not tool names. Tool names appear only in "current implementation" and in the configuration manual.
 
-## 五、这套方法在"使用 agent"层面说了什么
+## 5. What This Method Says at the Level of "Using an Agent"
 
-与 agent 长期相处的五条实践。工具无关，任何 agent 框架上都成立：
+Five practices for living with an agent over the long term. Tool-agnostic; they hold on any agent framework:
 
-1. **立契约再干活**：大活先写 Task Contract（目标/范围/禁改/验收）。agent 执行力强、边界感弱，契约补上边界。（`05` §4.1）
-2. **验收看证据**：完成与否看句柄（命令输出/路径/计数），不看 agent 的自述。（`05` §4.2）
-3. **拍板留流水**：一切决定进决策日志，只追加。三周后这就是唯一的"当时为什么"。（`06` §五）
-4. **改规则先提案**：文档先行四步 + 三问检查单。防"文档说的和系统做的不一样"。（`06` §三）
-5. **能力先查现成**：新类型工作自动触发首查——本地 → 全网 → 自造；查完**主动报告**（现成方案、前沿 vs 稳定的权衡、推荐与理由），用户拍板再动手。防闭门造车、防重复造轮子、防错过更好的方案。（`04` §4）
+1. **Set the contract before starting work**: for a large job, first write a Task Contract (goal / scope / do-not-touch / acceptance). Agents have strong execution and a weak sense of boundaries; the contract supplies the boundaries. (`05` §4.1)
+2. **Judge acceptance by evidence**: whether a job is done is judged by tangible artifacts (command output / paths / counts), not by the agent's self-report. (`05` §4.2)
+3. **Record every decision**: every decision goes into the decision log, append-only. Three weeks later, this is the only record of "why it was done that way at the time". (`06` §5)
+4. **Propose before changing a rule**: the four documentation-first steps + the three-question checklist. Prevents "the docs say one thing and the system does another". (`06` §3)
+5. **Check what already exists before building capability**: a new type of work automatically triggers a first search — local → web-wide → build your own; after searching, **report proactively** (existing options, the trade-off between frontier and stable, recommendation and reasoning), and start work only after the user decides. Prevents working behind closed doors, reinventing the wheel, and missing better options. (`04` §4)
 
-为什么有效：agent 是强执行、弱记性的协作者。把**记性**外置给文档与记忆层，把**判断**留给人，把**执行**派给蜂群。这套分工用得越熟，agent 越像伙伴，越不像工具人。
+Why it works: an agent is a collaborator with strong execution and weak memory. Externalize **memory** to documents and the memory layer, leave **judgment** to the human, and dispatch **execution** to the swarm. The more fluent you become with this division of labor, the more the agent resembles a partner and the less it resembles a mere tool.
 
-## 六、指针
+## 6. Pointers
 
-- 红线不变量：`01-principles.md`
-- 顶层结构：`02-architecture.md`
-- 记忆机制细节：`03-memory-model.md`
-- 能力层治理：`04-capability.md`
-- 双运行时与蜂群：`05-runtime.md`
-- 文档治理：`06-governance.md`
-- 配置手册：`07-setup.md`
-- 验收清单：`08-replication.md`
-- 换框架落地：`09-portability.md`
-- 效果自测：`10-evaluation.md`
-- 开工协议：仓库根 `AGENT.md`
+- Red-line invariants: `01-principles.md`
+- Top-level structure: `02-architecture.md`
+- Memory mechanism details: `03-memory-model.md`
+- Capability-layer governance: `04-capability.md`
+- Dual runtime and swarm: `05-runtime.md`
+- Documentation governance: `06-governance.md`
+- Configuration manual: `07-setup.md`
+- Acceptance checklist: `08-replication.md`
+- Framework migration in practice: `09-portability.md`
+- Self-evaluation: `10-evaluation.md`
+- Kickoff protocol: `AGENT.md` at the repository root

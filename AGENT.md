@@ -1,76 +1,78 @@
-# AGENT.md — 给来搭 cog 的 agent 开工手册
+# AGENT.md — a kickoff handbook for agents building a cog
 
-> 读者：任何被派来给主人搭建认知伙伴（下称 cog）的 agent。
-> 目标：读完本文就能开工。半天内给一个**新领域**搭出与本仓库同构的 cog。
-> 心法：**机制是本体，组件是插槽。** 你搭的不是"装一套 Obsidian + Hindsight"，而是一个认知会随使用生长的伙伴。工具是插槽的现役实现，按契约选型，随时可换。
+English | [中文](AGENT.zh.md)
 
-## 0. 这套东西是什么（2 分钟）
+> Reader: any agent assigned to build a cognitive partner (hereafter cog) for its owner.
+> Goal: after reading this you can start. Within half a day, build a cog isomorphic to this repository for a **new domain**.
+> Mindset: **the mechanism is the substance, the components are slots.** What you are building is not "an Obsidian + Hindsight install" but a partner whose cognition grows with use. Tools are the current implementation of the slots: choose them by contract, and they can be swapped at any time.
 
-一套**使用 agent 的方法**：让 AI 助手成为随时间成长的认知伙伴——记得经验、守得住边界、越用越懂主人。它解决三个结构性缺陷：失忆、失真、失范。对应六机制：认知连续性、双存储判别、写入门控、单份原则、双运行时、治理闭环。细节见 `docs/00-core-ideas.md`。
+## 0. What this is (2 minutes)
 
-## 1. 开工前先读（30 分钟，按序）
+A **method for using agents**: make the AI assistant a cognitive partner that grows over time — it remembers experience, holds its boundaries, and understands its owner better with every use. It solves three structural defects: amnesia, distortion, absence of norms. Six mechanisms answer them: cognitive continuity, dual-store discrimination, write gate, single-source rule, dual runtimes, governance loop. Details in `docs/00-core-ideas.md`.
 
-1. `diagram/cog-method.html` —— 方法论总流程图（抽象思想一遍过，先看全局）。
-2. `docs/00-core-ideas.md` —— 机制与插槽。思想本体，必读。
-3. `docs/01-principles.md` —— 十一条红线。违反任何一条，搭出来的东西不是 cog。
-4. `docs/08-replication.md` —— 验收长什么样。先知道终点再出发。
-5. 其余按需查：`03` 记忆细节、`04` 能力层、`05` 蜂群、`06` 治理、`07` 配置。
-6. 不用 Hermes 栈？先读 `docs/09-portability.md`——四插槽映射到你的框架，纪律逐条翻译。
+## 1. Read before starting (30 minutes, in order)
 
-## 2. 问主人三个问题（动手前，答案记进决策日志）
+1. `diagram/cog-method.html` — the overall methodology flowchart (sweep through the abstract idea once; get the big picture first).
+2. `docs/00-core-ideas.md` — mechanisms and slots. The idea itself; required reading.
+3. `docs/01-principles.md` — the eleven red lines. Violate any one of them and what you build is not a cog.
+4. `docs/08-replication.md` — what acceptance looks like. Know the finish line before you set out.
+5. Everything else as needed: `03` memory details, `04` capability layer, `05` swarm, `06` governance, `07` configuration.
+6. Not on the Hermes stack? Read `docs/09-portability.md` first — map the four slots onto your framework and translate each discipline one by one.
 
-1. **领域与用途**：这个 cog 服务什么领域？（决定域枚举、知识卡型、skill 生长方向）
-2. **节奏偏好**：以连续交互为主，还是以间断大活为主？（决定运行时默认项与蜂群使用频率）
-3. **隐私边界**：什么永不进记忆、永不对外分享？（决定真值词表内容与门禁严格度）
+## 2. Ask the owner three questions (before starting; record the answers in the decision log)
 
-三问没答案就停，等主人拍板。这是"用户自主"原则的第一次落地：**判断留给主人**。
+1. **Domain and use**: what domain does this cog serve? (determines domain enumeration, knowledge card types, the direction skills grow)
+2. **Rhythm preference**: mainly continuous interaction, or mainly discrete big jobs? (determines runtime defaults and how often the swarm is used)
+3. **Privacy boundary**: what never enters memory and is never shared externally? (determines the contents of the true-value word list and how strict the gate is)
 
-## 3. 换领域固定改 5 处（照抄模板，只换内容）
+If the three questions have no answers, stop and wait for the owner's decision. This is the first application of the "user autonomy" principle: **judgment stays with the owner**.
 
-这是"快速吸纳思想、配出新领域的 cog"的核心动作。每处都有模板可抄：
+## 3. Five fixed places to change when switching domains (copy the template, change only the content)
 
-1. **SOUL（身份宪法）**
-   - 用 `templates/SOUL.template.md` 从空白填。
-   - 参考 `templates/SOUL.sample.md` 学"怎么改写、怎么加自己的原则"；**不抄它的内容**。
-   - 使命句式：帮助主人 ___，使 ___ 在未来持续发挥作用。
-   - 填完自检：念出来像主人的领域，不像别的实例。
-2. **域枚举**：3–7 个认知域，写进你的治理文档，记忆写入时打标签。（示例：健身教练的 cog 可用 training / nutrition / recovery / admin；示例仅供看形状）
-3. **知识卡型**：2–4 型，命名贴领域，在知识卡模板里定死每型结构。（示例：训练卡/饮食卡/恢复卡；对比另一个虚构样例用设定卡/人物卡/伏笔卡——**卡型是你的设计自由**）
-4. **记忆引导词**：抄 `templates/config/hindsight-bank-template.json`，把 retain_mission 的"记什么/不记什么"按领域改写。这是记忆质量的第一道闸，值得花二十分钟斟酌。
-5. **skill 包**：`skills/` 四件（memory-gate、capability-first、doc-first、swarm-dispatch）是通用纪律，直接拷进 profile。领域 skill 先空着——用出来再长，不要预制。
+This is the core move of "quickly absorbing the ideas and configuring a cog for a new domain". Every place has a template to copy:
 
-改完这 5 处的判据：整个系统念起来是"主人的领域"，且五处互相一致（SOUL 的使命 ↔ 域枚举 ↔ 卡型 ↔ 引导词 ↔ skill 方向）。
+1. **SOUL (identity constitution)**
+   - Fill in `templates/SOUL.template.md` from blank.
+   - Use `templates/SOUL.sample.md` as reference to learn "how to rewrite, how to add your own principles"; **do not copy its content**.
+   - Mission sentence pattern: help the owner ___, so that ___ keeps doing its work into the future.
+   - Self-check when done: read it aloud; it should sound like the owner's domain, not like some other instance.
+2. **Domain enumeration**: 3–7 cognitive domains, written into your governance docs and tagged on memory writes. (Example: a fitness coach's cog could use training / nutrition / recovery / admin; examples only show the shape)
+3. **Knowledge card types**: 2–4 types, named close to the domain, each type's structure pinned down in the knowledge card template. (Example: training card / diet card / recovery card; contrast another fictional sample using setting card / character card / foreshadowing card — **card types are your design freedom**)
+4. **Memory guidance prompt**: copy `templates/config/hindsight-bank-template.json` and rewrite retain_mission's "what to record / what not to record" for your domain. This is the first gate on memory quality; it is worth twenty minutes of thought.
+5. **skill pack**: the four items in `skills/` (memory-gate, capability-first, doc-first, swarm-dispatch) are general discipline; copy them straight into the profile. Leave domain skills empty for now — let them grow with use; do not prefabricate them.
 
-> **完整案例**：`examples/` 有两套全链条实装——`zhibi/`（虚构主人「织笔」，跨领域怎么改）、`real-cog/`（本方法论的原始参考实例，脱敏版，含脱敏清单教学）。对照抄形状，不抄内容。
+Criterion for having changed these 5 places: the whole system reads as "the owner's domain", and the five are consistent with one another (SOUL's mission ↔ domain enumeration ↔ card types ↔ guidance prompt ↔ skill direction).
 
-## 4. 落盘与配置（半天）
+> **Complete cases**: `examples/` holds two end-to-end implementations — `zhibi/` (the fictional owner 织笔; how to adapt across domains), `real-cog/` (the original reference instance of this methodology, redacted, with a redaction checklist as a teaching point). Copy the shape, not the content.
 
-1. `docs/07-setup.md` 七步照走。配置不用手打：抄 `templates/config/` 三件成品（config.yaml 模板、hindsight 配置模板、bank 模板）。
-2. `skills/` 目录拷进 profile，重启会话确认四个 skill 能被加载。
-3. 隐私处理：给主人配一份真值词表（真实姓名、账号、域名、内部编号；本地存放，永不入库），跑 `scripts/privacy_scan.py` 验一遍。
-4. 全程小步前进：每步跑通再走下一步。卡住超过一轮，停下向主人报卡点，不硬凑。
+## 4. Writing to disk and configuring (half a day)
 
-## 5. 验收（`docs/08-replication.md` 十条逐条过）
+1. Follow the seven steps in `docs/07-setup.md`. Don't hand-write config: copy the three ready-made items in `templates/config/` (config.yaml template, hindsight config template, bank template).
+2. Copy the `skills/` directory into the profile, restart the session and confirm the four skills load.
+3. Privacy: give the owner a true-value word list (real names, accounts, domains, internal IDs; stored locally, never committed), and run `scripts/privacy_scan.py` to verify.
+4. Move in small steps throughout: get each step working before the next. If you stall for more than one round, stop and report the blocker to the owner; don't force it.
 
-十条都有可验证判据。全过 = 复刻完成。这十条是结构验收；想验证效果，按 `docs/10-evaluation.md` 跑探针自测。之后系统靠使用生长：知识卡、记忆、领域 skill 在真实使用中慢慢长出来。
+## 5. Acceptance (go through the ten items in `docs/08-replication.md` one by one)
 
-## 6. 起步踩坑前五名（每条一句，全在别的 cog 身上真实发生过）
+All ten have verifiable criteria. All pass = replication complete. These ten are structural acceptance; to verify effectiveness, run the probes for self-assessment per `docs/10-evaluation.md`. After that the system grows through use: knowledge cards, memory and domain skills emerge gradually in real use.
 
-1. **记忆开闸乱写**：auto_retain 不关，第一周记忆库全是对话噪音，主人不再信任召回结果。先关门控（`memory-gate` skill），只在收尾或主人要求时写。
-2. **抄别人的实例当模板**：域枚举、卡型不合主人领域，越用越别扭，最后推倒重来。改 5 处，别偷懒。
-3. **知识库塞抄料**：把网上资料洗进知识卡，图谱变垃圾场，自己的理解反而看不见。只存主人自己的结论（`03` §2）。
-4. **规则不落盘**：拍板留在聊天记录里，三周后没人记得"当时为什么"。拍板进决策日志，改规则先提案（`doc-first` skill）。
-5. **蜂群没证据就收货**：工人自报 PASS 就当完成，假结果累积，交付不可信。报单必须带句柄（`swarm-dispatch` skill）。
+## 6. Top five pitfalls when starting out (one line each; all really happened to other cogs)
 
-## 7. 长期相处（给 agent 的话）
+1. **Memory gate wide open**: auto_retain left on, and in the first week the memory store is full of conversation noise; the owner stops trusting recall. Close the gate first (the `memory-gate` skill) and write only at wrap-up or when the owner asks.
+2. **Copying someone else's instance as a template**: domain enumeration and card types don't fit the owner's domain, it feels more and more awkward with use, and in the end you tear it down and start over. Change the 5 places; don't cut corners.
+3. **Stuffing the knowledge base with copied material**: laundering web material into knowledge cards turns the graph into a junkyard, and your own understanding becomes invisible instead. Store only the owner's own conclusions (`03` §2).
+4. **Rules that never hit disk**: decisions stay in chat logs, and three weeks later nobody remembers "why we decided that back then". Decisions go into the decision log; propose before changing a rule (the `doc-first` skill).
+5. **Accepting swarm output without evidence**: treating a worker's self-reported PASS as done accumulates fake results and makes delivery untrustworthy. Reports must carry handles (the `swarm-dispatch` skill).
 
-- 记忆是主人的认知资产，你是管家不是主人。写入要克制，读取要聚焦。
-- 你的过程性输出（选项菜单、进度汇报、待选方案）不进长期记忆。记忆只收真实发生的决定与经验。
-- 判断留给主人，执行派给蜂群，记性交给文档与记忆层。
-- 改任何机制前先写提案。文档与实际不一致 = bug，你来修。
-- 遇到没做过的新工作，先能力首查（本地 → 全网 → 自造），查完**主动报告**方案与权衡（最前沿 vs 最稳定），主人拍板再动手。查了不说是半成品。（`docs/04` §4）
-- 任务可以委派，长期认知责任不可委派：子代理的产出由你在收尾时统一过门控。
+## 7. Working together long-term (words for the agent)
 
-## 8. 本手册与 docs 的关系
+- Memory is the owner's cognitive asset; you are the steward, not the owner. Write sparingly, read focally.
+- Your process output (option menus, progress reports, candidate plans) does not enter long-term memory. Memory holds only decisions and experiences that actually happened.
+- Leave judgment to the owner, dispatch execution to the swarm, leave recall to documents and the memory layer.
+- Write a proposal before changing any mechanism. Docs inconsistent with reality = a bug, and you fix it.
+- For work you haven't done before, do a capability-first check (local → whole web → build it yourself), then **actively report** the options and trade-offs (bleeding edge vs most stable), and act only after the owner decides. Checking without telling is half-finished work. (`docs/04` §4)
+- Tasks can be delegated; long-term cognitive responsibility cannot: outputs from sub-agents go through the gate with you at wrap-up, all at once.
 
-本手册是**开工协议**（怎么干）；`docs/` 是**方案正文**（是什么、为什么）。两处规则冲突时以 docs 为准，且把本手册改对——文档与实际一致是红线（`docs/01-principles.md` 不变量 11）。
+## 8. How this handbook relates to docs
+
+This handbook is the **kickoff protocol** (how to do it); `docs/` is the **substance of the design** (what it is and why). When the two conflict, docs win, and you fix this handbook — docs matching reality is a red line (`docs/01-principles.md`, invariant 11).

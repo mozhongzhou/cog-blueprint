@@ -1,0 +1,40 @@
+# config.yaml 模板
+# 用法：复制到你的 profile 根为 config.yaml，按注释替换占位符。
+# 占位符约定：<...> 必换；密钥只放 .env，配置里只引环境变量名。
+# 改配置优先用 `hermes config set <key> <value>`，不手改缩进。
+
+model:
+  default: <your-llm>              # 你的默认模型，形如 <vendor>/<model>
+  provider: <your-provider>
+  base_url: <openai-compatible-base-url>   # 用官方端点则删此行
+  api_mode: chat_completions
+
+agent:
+  reasoning_effort: high
+  max_turns: 150
+
+web:
+  backend: <crawl-backend>          # 抓取后端，按你的选型填
+  search_backend: <search-backend>  # 搜索后端，按你的选型填
+
+display:
+  language: cn
+
+memory:
+  provider: hindsight                # 记忆层挂接：过程记忆走 Hindsight
+
+# MCP 服务器：stdio（本地命令）与 HTTP（远程）两种传输
+mcp_servers:
+  <server-name>:
+    command: "<command>"            # npx / uvx / 可执行文件绝对路径
+    args: ["-y", "<package-name>"]
+    env:
+      <ENV_KEY>: "<value>"          # 密钥只放这里，或改引 .env 环境变量
+    timeout: 120
+    connect_timeout: 60
+
+  <remote-server-name>:
+    url: "https://<host>/mcp"
+    headers:
+      Authorization: "Bearer <token>"
+    timeout: 180

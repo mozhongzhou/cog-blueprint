@@ -1,12 +1,12 @@
-# config.yaml 模板
-# 用法：复制到你的 profile 根为 config.yaml，按注释替换占位符。
-# 占位符约定：<...> 必换；密钥只放 .env，配置里只引环境变量名。
-# 改配置优先用 `hermes config set <key> <value>`，不手改缩进。
+# config.yaml template
+# Usage: copy to the root of your profile as config.yaml and replace the placeholders per the comments.
+# Placeholder convention: <...> must be replaced; keys go only in .env, the config only references environment variable names.
+# Prefer `hermes config set <key> <value>` over hand-editing indentation.
 
 model:
-  default: <your-llm>              # 你的默认模型，形如 <vendor>/<model>
+  default: <your-llm>              # your default model, of the form <vendor>/<model>
   provider: <your-provider>
-  base_url: <openai-compatible-base-url>   # 用官方端点则删此行
+  base_url: <openai-compatible-base-url>   # delete this line if you use the official endpoint
   api_mode: chat_completions
 
 agent:
@@ -14,22 +14,22 @@ agent:
   max_turns: 150
 
 web:
-  backend: <crawl-backend>          # 抓取后端，按你的选型填
-  search_backend: <search-backend>  # 搜索后端，按你的选型填
+  backend: <crawl-backend>          # crawl backend, fill in per your choice
+  search_backend: <search-backend>  # search backend, fill in per your choice
 
 display:
   language: cn
 
 memory:
-  provider: hindsight                # 记忆层挂接：过程记忆走 Hindsight
+  provider: hindsight                # memory layer hook: process memory goes through Hindsight
 
-# MCP 服务器：stdio（本地命令）与 HTTP（远程）两种传输
+# MCP servers: two transports, stdio (local command) and HTTP (remote)
 mcp_servers:
   <server-name>:
-    command: "<command>"            # npx / uvx / 可执行文件绝对路径
+    command: "<command>"            # npx / uvx / absolute path to an executable
     args: ["-y", "<package-name>"]
     env:
-      <ENV_KEY>: "<value>"          # 密钥只放这里，或改引 .env 环境变量
+      <ENV_KEY>: "<value>"          # keys go only here, or reference .env environment variables instead
     timeout: 120
     connect_timeout: 60
 

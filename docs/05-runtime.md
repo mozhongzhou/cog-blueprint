@@ -1,242 +1,244 @@
-# 双运行时
+# Dual Runtime
 
-一个认知主体，两种执行节奏。本文讲三件事：怎么判型、Runtime A 怎么干、Runtime B 怎么干。
+English | [中文](zh/05-runtime.md)
 
-相关文档：
-- `01-principles.md` 的 Dual Runtime 原则：两种节奏共用同一认知主体。
-- `01-principles.md` 的 Verifiable Execution 原则：「提交了」不等于「完成了」。
-- `04-capability.md`：能力首查与渐进加载，两个运行时都用。
-- `03-memory-model.md`：结论与过程的存储分工。
+One cognitive subject, two execution rhythms. This document covers three things: how to classify, how Runtime A works, how Runtime B works.
 
----
-
-## 1. 为什么分两个运行时
-
-任务分两类节奏。
-
-- 一类是高频短回路：用户在场，逐问逐答，分钟级反馈。
-- 一类是低频长回路：用户离场，长时间自主执行，交付时才验收。
-
-同一套机制伺候两类任务，两头不讨好。高频任务被长流程拖慢。长任务被中途询问打断。所以分两个运行时。
-
-红线：两个运行时共用同一个认知主体。Runtime 是上下文装配策略与执行节奏，不是两个 agent。任务可以委派，长期认知责任不可委派。
+Related documents:
+- The Dual Runtime principle in `01-principles.md`: the two rhythms share the same cognitive subject.
+- The Verifiable Execution principle in `01-principles.md`: "submitted" does not equal "done".
+- `04-capability.md`: capability-first check and progressive loading; both runtimes use them.
+- `03-memory-model.md`: the division of storage between conclusion and process.
 
 ---
 
-## 2. 判别三问
+## 1. Why two runtimes
 
-拿到任务先判型。按顺序问三个问题：
+Tasks fall into two rhythms.
 
-1. 用户是否在场高频互动？
-2. 反馈周期是分钟级，还是小时/天级？
-3. 任务是否需要长时间自主执行？
+- One is a high-frequency short loop: the user is present, question by question, minute-level feedback.
+- One is a low-frequency long loop: the user is away, long autonomous execution, acceptance only at delivery.
 
-判型看任务结构，不看消息量。能拆成独立子任务并行的，就是 Runtime B。
+Serving both kinds of tasks with one set of mechanisms pleases neither. High-frequency tasks are slowed by long processes. Long tasks are interrupted by mid-way questions. So there are two runtimes.
 
-**难度口径**：**复杂需长思考**的活——多步推理、多轮迭代、产出要审——按间断执行准备；**短对话多次**的活走连续交互。复杂且可拆分 → 拆片进蜂群并行；不可拆的复杂单体活 → 单线程长思考，同样按间断执行走契约与验收。
-
-不确定 → 默认 Runtime A。理由：Runtime A 的错误在下一句就能纠正。Runtime B 的错误要等交付才暴露。默认选暴露快的那个。
-
-判型结果在开工时说一句。判错可以中途改型，但要说明改型原因。
+Red line: the two runtimes share one cognitive subject. Runtime is a context assembly strategy and an execution rhythm, not two agents. Tasks can be delegated; long-term cognitive responsibility cannot be delegated.
 
 ---
 
-## 3. Runtime A：连续交互
+## 2. Three classification questions
 
-典型任务：讲解、问答、小修小补、讨论。
+Classify a task before taking it on. Ask three questions in order:
 
-回路：高频短回路，逐问逐答。
+1. Is the user present, interacting at high frequency?
+2. Is the feedback cycle minute-level, or hour/day-level?
+3. Does the task need long autonomous execution?
 
-### 3.1 规约
+Classification looks at task structure, not message volume. If it can be split into independent subtasks run in parallel, it is Runtime B.
 
-1. 开场恢复现场。30 秒内进入状态：加载相关 skill、读决策日志的近期条目、用自动注入的记忆。
-2. 讲解类任务方法论先行。先给方法，再做实例。拆解细讲，逐步给依据。禁跳步。结尾附自测题。
-3. 每段结束给 2 个选项，让用户选下一个模块。用户带节奏。不催进度。
-4. 新知识先在架构图定位，再展开。讲机制必配图。
-5. 小修小补直接做，即时反馈，不立项约。
+**Difficulty criterion**: work that is **complex and needs long thought** — multi-step reasoning, multi-round iteration, output that must be reviewed — is prepared for discrete execution; work that is **many short exchanges** goes to continuous interaction. Complex and splittable → split into shards into a swarm in parallel; complex and indivisible single-body work → single-thread long thought, also following discrete execution with a contract and acceptance.
 
-### 3.2 为什么每段给 2 个选项
+When unsure → default to Runtime A. Reason: an error in Runtime A can be corrected in the next sentence. An error in Runtime B surfaces only at delivery. Default to the one that exposes errors faster.
 
-- 用户保持决策权。agent 不预设学习或工作方向。
-- 选项必须是真实的分叉，不是客套。两个选项导向不同的下一模块。
-- 这是 Human Agency 原则的落法：帮助成长，不替用户定义成长方向。
+State the classification in one sentence when starting work. A misclassification can be changed mid-way, but the reason for the change must be stated.
 
 ---
 
-## 4. Runtime B：间断执行
+## 3. Runtime A: continuous interaction
 
-典型任务：批量处理、建设项目、多需求并行。
+Typical tasks: explanation, Q&A, small fixes, discussion.
 
-回路：用户提大目标 → agent 长周期执行 → 用户审核 → 再提目标。中途不问，交付时一次验收。
+Loop: high-frequency short loop, question by question.
 
-执行链：Task Contract → 蜂群派工 → 交付摘要三声明。
+### 3.1 Rules of practice
 
-### 4.1 Task Contract（开工前立约）
+1. Open by restoring the scene. Get into state within 30 seconds: load the relevant skills, read recent entries of the decision log, use auto-injected memory.
+2. For explanation tasks, methodology first. Give the method first, then the example. Break it down and explain in detail, give the basis step by step. No skipping steps. Attach self-test questions at the end.
+3. At the end of each segment, give 2 options for the user to pick the next module. The user sets the pace. Do not push progress.
+4. Place new knowledge on the architecture diagram first, then expand. Explaining a mechanism always comes with a diagram.
+5. Small fixes are done directly, with immediate feedback, no formal project.
 
-四要素，缺一不可：
+### 3.2 Why 2 options at the end of each segment
 
-1. 目标：可验收的一句话。什么算完，要能判。
-2. 范围：做什么、**不做什么**。「不做什么」必须显式写。没写清的边界会被工人踩。
-3. 禁改清单：不许碰的文件和数据。典型：冻结文档、用户原话存档、权威知识源、只读资料。
-4. 交付物清单 + 验收标准。验收标准要可执行（命令、抽查口径、逐条对照）。
+- The user keeps decision power. The agent does not preset the learning or work direction.
+- The options must be genuine forks, not pleasantries. The two options lead to different next modules.
+- This is how the Human Agency principle lands: help growth, do not define the growth direction for the user.
 
-补充一条：并行拆分。子任务独立才并行，有依赖就串行。
+---
 
-### 4.2 蜂群协议 1.0
+## 4. Runtime B: discrete execution
 
-蜂群 = 用 `delegate_task` 派多个工人并行干活。主脑编排和验收。工人是子代理。工人互相看不见。
+Typical tasks: batch processing, building projects, multiple requirements in parallel.
 
-以下是操作规约全文。开工前把 A 三声明写进 Task Contract 或任务书（TASK.md）。
+Loop: user proposes a big goal → agent executes over a long period → user reviews → proposes the next goal. No questions mid-way; one acceptance at delivery.
 
-#### A. 开工前三声明
+Execution chain: Task Contract → swarm dispatch → three-statement delivery summary.
 
-1. 完成判据（done predicate）：一句话说清什么算完，加交付物清单。
-2. 形状声明：分片 / 竞速（race）/ 混合。竞速必须在派工前声明选型规则：
-   - first pass：谁先过谁赢。
-   - rank all：全部跑完再排序。
-   - best-of：取最好。
-   - 禁事后挑赢家。事后挑赢家 = 竞速失去意义，结果不可复现。
-3. 依赖显式表：每任务标 `depends_on`，推出波次表。TASK.md 每任务带 `status` / `log` / `files` 三个字段，由工人回填。这是进度账。主脑不轮询等前置，看账即可。
+### 4.1 Task Contract (a contract before starting)
 
-TASK.md 任务条目格式：
+Four elements, none optional:
+
+1. Goal: one sentence that can be accepted. What counts as done must be judgeable.
+2. Scope: what to do, **what not to do**. "What not to do" must be written explicitly. An unclear boundary will be stepped on by workers.
+3. Do-not-touch list: files and data that must not be touched. Typical: frozen documents, archives of the user's own words, authoritative knowledge sources, read-only material.
+4. Deliverables list + acceptance criteria. Acceptance criteria must be executable (commands, sampling rules, item-by-item comparison).
+
+One addition: parallel splitting. Subtasks run in parallel only if they are independent; if there is a dependency, run serially.
+
+### 4.2 Swarm protocol 1.0
+
+Swarm = using `delegate_task` to dispatch multiple workers to work in parallel. The orchestrator plans and accepts. Workers are subagents. Workers cannot see each other.
+
+The following is the full operational specification. Before starting work, write the A three statements into the Task Contract or the task book (TASK.md).
+
+#### A. Three statements before starting
+
+1. Done predicate: one sentence stating what counts as done, plus the deliverables list.
+2. Shape statement: shard / race / hybrid. A race must declare its selection rule before dispatch:
+   - first pass: whoever passes first wins.
+   - rank all: run all, then rank.
+   - best-of: take the best.
+   - Picking the winner after the fact is forbidden. Picking a post-hoc winner = the race loses meaning and the result is not reproducible.
+3. Explicit dependency table: tag each task with `depends_on`, derive the wave table. Each task in TASK.md carries three fields `status` / `log` / `files`, filled in by the worker. This is the progress ledger. The orchestrator does not poll and wait on predecessors; it reads the ledger.
+
+TASK.md task entry format:
 
 ```markdown
-### T<N>: <名称>
-- depends_on: [<任务 ID 列表>]
+### T<N>: <name>
+- depends_on: [<task ID list>]
 - status: Not Completed | Completed | Blocked
-- log: <工人回填：干了什么、遇到什么>
-- files: <工人回填：动了哪些文件/产出>
+- log: <worker fills in: what was done, what was hit>
+- files: <worker fills in: which files were touched / what was produced>
 ```
 
-波次表格式：
+Wave table format:
 
 ```markdown
 | Wave | Tasks | Can Start When |
 |------|-------|----------------|
-| 1 | T1, T2 | 立即 |
-| 2 | T3, T4 | Wave 1 全部收口 |
-| 3 | T5 | T3、T4 全部收口 |
+| 1 | T1, T2 | immediately |
+| 2 | T3, T4 | Wave 1 all closed |
+| 3 | T5 | T3, T4 all closed |
 ```
 
-#### B. 计划审查闸
+#### B. Plan review gate
 
-大活的 Task Contract 定稿前，派一个审查工人专查四样：缺依赖、顺序错、漏边界、缺验证。通过才开波。
+Before a big job's Task Contract is finalized, dispatch one review worker to check four things only: missing dependencies, wrong order, missed boundaries, missing verification. Open the wave only after it passes.
 
-hold-out 纪律照旧：金标准类任务里，持卷人不给审查工看答案。审查工也不看答案。
+hold-out discipline as before: in gold-standard tasks, the holder does not show the answer to the review worker. The review worker does not look at the answers either.
 
-#### C. 派工纪律
+#### C. Dispatch discipline
 
-1. 一次消息派满一波。
-2. 每个工人给全上下文。子代理互相看不见。简报必须独立自足：路径、约束、输出 schema 全写进简报。
-3. canonical 路径 + 新文件名预先点名。工人动清单外路径：先停先报。禁自造文件名变体。
-4. 共享触碰文件显式标注归属，或归同一个工人。资源归属先定，防互踩。
-5. 涉 git：工人只 stage 自己的文件，只 commit 禁 push。
-6. 工人简报必含：目标 / 精确切片 / 验收 / 验证方法 / 报单格式。
+1. Fill a whole wave in one message.
+2. Give every worker full context. Subagents cannot see each other. The brief must be independently self-sufficient: paths, constraints, output schema all written into the brief.
+3. Canonical paths + new file names named in advance. A worker touching a path outside the list: stop and report first. Self-invented file name variants are forbidden.
+4. Shared touched files are explicitly marked with ownership, or assigned to the same worker. Decide resource ownership first to prevent stepping on each other.
+5. When git is involved: workers stage only their own files, commit only, never push.
+6. A worker brief must contain: goal / precise slice / acceptance / verification method / report format.
 
-派工机制（Hermes 用法）：`delegate_task` 是直接列出的工具。把它包进 `tool_call` 的 `calls` 数组会被整轮拒绝，报「is a directly-listed tool, not a deferred one」。按这个报错，直接以工具名 `delegate_task` 调用。`tool_call` 只给延迟工具用。
+Dispatch mechanism (Hermes usage): `delegate_task` is a directly-listed tool. Wrapping it into the `calls` array of `tool_call` rejects the whole round with "is a directly-listed tool, not a deferred one". Following that error, call it directly by tool name `delegate_task`. `tool_call` is for deferred tools only.
 
-工人简报模板（逐工人复制，字段名是报单契约的一部分）：
+Worker brief template (copy per worker; field names are part of the report contract):
 
 ```text
-【任务】T<N>: <名称>
-【形状】分片 | 竞速臂 <A/B/...> | 混合（竞速选型规则：<first pass | rank all | best-of>，已预先声明）
-【目标】<一句话完成判据：什么算完>
-【切片】<第 x–y 条 | 文件清单 | 竞速题面（全部 N 臂同题）>
-【验收】<验收标准>
-【验证方法】<exact command / 抽样口径 / 方法名；测量类点名样本数、一采是什么、顺序>
-【句柄要求】结果必须回显：<SHA xxxx | 路径 ... | 计数 ... | 方法 ...>
-【路径纪律】允许写：<canonical 路径清单 + 预定新文件名>；清单外先停先报；禁自造文件名变体
-【共享资源】<无 | 文件 X（归 T3）>——未点名的共享资源不许碰
-【git 纪律】只 stage 本任务文件；只 commit 禁 push（非 git 任务删此行）
-【报单格式】只许三态之一 + 证据 + 全部问题清单
-【产出回填】TASK.md 本任务条目：status / log / files 由你回填
+【Task】T<N>: <name>
+【Shape】shard | race arm <A/B/...> | hybrid (race selection rule: <first pass | rank all | best-of>, declared in advance)
+【Goal】<one-sentence done predicate: what counts as done>
+【Slice】<items x–y | file list | race prompt (all N arms on the same prompt)>
+【Acceptance】<acceptance criteria>
+【Verification method】<exact command / sampling rule / method name; for measurement, name the sample size, what one sample is, and the order>
+【Handle requirement】the result must echo back: <SHA xxxx | path ... | count ... | method ...>
+【Path discipline】allowed to write: <canonical path list + reserved new file names>; outside the list stop and report first; self-invented file name variants forbidden
+【Shared resources】<none | file X (owned by T3)> — un-named shared resources must not be touched
+【git discipline】stage only this task's files; commit only, never push (delete this line for non-git tasks)
+【Report format】only one of the three states + evidence + a full list of all issues
+【Output backfill】TASK.md entry for this task: status / log / files filled in by you
 ```
 
-可复制版见 `templates/`。
+A copyable version is in `templates/`.
 
-#### D. 报单词汇与证据契约
+#### D. Report vocabulary and evidence contract
 
-工人只许报三态之一：
+A worker may report only one of three states:
 
-- **PASS**：完成判据达成。附证据句柄。
-- **ISSUES**：发现可证问题。列出全部可证问题，不只第一个。每条附证据。能修的修，不能修的标注。
-- **BLOCKED**：干不下去。写明卡点、已尝试、需要什么才能继续。禁止硬凑 PASS。
+- **PASS**: the done predicate is met. Attach evidence handles.
+- **ISSUES**: provable problems found. List all provable problems, not just the first. Attach evidence to each. Fix what can be fixed; mark what cannot.
+- **BLOCKED**: cannot go on. State the blocker, what was tried, and what is needed to continue. Forcing a PASS is forbidden.
 
-证据契约：
+Evidence contract:
 
-- 证据句柄 = SHA / 路径 / 计数 / 方法。必须回显简报点名的口径。
-- 缺句柄 → 打回重派一次，要求补齐。
-- 二次仍缺 → 记 gap。gap 不算通过。gap 进守恒对账，显式入账。
-- 不收工人原始长输出，只收摘要。
-- 工人掉线：主脑按 N-1 继续，汇总里记录缺席者。
+- Evidence handle = SHA / path / count / method. Must echo the measure named in the brief.
+- Missing handle → send back and redispatch once, asking for completion.
+- Still missing the second time → record a gap. A gap is not a pass. Gaps enter conservation reconciliation and are booked explicitly.
+- Do not accept workers' long raw output; accept only summaries.
+- Worker drops out: the orchestrator continues with N-1, and the summary records the absentee.
 
-为什么强制句柄：工人的自报结果不能自证。句柄让主脑可以复核。没有句柄的 PASS 等于没验。
+Why handles are mandatory: a worker's self-reported result cannot prove itself. Handles let the orchestrator re-check. A PASS without a handle equals no verification.
 
-守恒对账：把总数、完成数、gap 数对平。差额必须显式入账，不许悄悄抹掉。
+Conservation reconciliation: balance the total, the completed count, and the gap count. Differences must be booked explicitly; they must not be quietly erased.
 
-#### E. 波次闸与失败处理
+#### E. Wave gate and failure handling
 
-1. 每波全员 PASS / ISSUES 处置完毕，才放下一波。
-2. 失败重试上限 2 次，指数退避。
-3. 二次失败升级给用户。
-4. 转录无进展判死：看任务转录（`task-N.log`）判定 → 任务回收重派。
-5. 中途可 steer 加料，可 stop 收兵。加料写进对应工人的简报补丁。
-6. 失败如实报，不编造。
+1. Release the next wave only after every member of the current wave is PASS / ISSUES disposed.
+2. Failure retry cap: 2 times, exponential backoff.
+3. A second failure escalates to the user.
+4. Judge death when the transcript shows no progress: check the task transcript (`task-N.log`) → reclaim the task and redispatch.
+5. Mid-way you can steer to add material, or stop to recall. Additions are written into a brief patch for the corresponding worker.
+6. Report failures truthfully; do not fabricate.
 
-#### F. 两段式收兵
+#### F. Two-stage recall
 
-1. 先令所有工人交最终报单。收齐才收。
-2. `delegate_task(action='list')` 确认无在跑工人，且 TASK.md 全部 `status` 收口，才算收工。
+1. First order all workers to submit final reports. Recall only after all are collected.
+2. Check `delegate_task(action='list')` to confirm no workers are running, and that all `status` in TASK.md are closed; only then is work finished.
 
-对齐清理前必须先关停。有工人在跑就清理 = 丢产出。
+Shutdown must precede aligned cleanup. Cleaning up while a worker is running = losing output.
 
-#### G. 保留纪律
+#### G. Retention discipline
 
-以下纪律实战验证过，一条不丢：
+The following disciplines are validated in real practice; do not drop a single one:
 
-1. 金标准 / 交叉验证类任务用 hold-out。持卷人不给工人看答案。
-2. 工人自判金标准只证明自洽，不证明正确。主脑必须抽样复验。抽样强制覆盖分布里稀少的类。随机抽样会整类漏掉。复验通过才允许写入正式存储。盲判原件留档，不按 gold 回改。
-3. 大批量同构任务（打标、清洗、审计）用确定性分窗防重叠：所有工人用同一个剩余池配方（扣除已完成批 + 保留样本），按位置窗口取段（一段连续区间，如第 x–y 条），并自证与已生成批次交集为 0。子代理互不可见，靠配方分工，不靠协调。
-4. 小批可逆验证 → 放大。持久失败停下来查根因。
-5. 工人干活时，主脑做不依赖结果的活。收齐后统一验收。
+1. Gold-standard / cross-validation tasks use hold-out. The holder does not show workers the answers.
+2. A worker's self-judged gold standard proves only self-consistency, not correctness. The orchestrator must sample for re-verification. Sampling must forcibly cover classes that are rare in the distribution. Random sampling will miss whole classes. Only after re-verification passes may results be written to official storage. Keep the original blind judgments on file; do not revise them back according to gold.
+3. Large batches of homogeneous tasks (labeling, cleaning, auditing) use deterministic windowing to prevent overlap: all workers use the same remaining-pool recipe (minus completed batches + reserved samples), take segments by position window (a contiguous interval, e.g. items x–y), and self-certify zero intersection with already-generated batches. Subagents cannot see each other; they divide work by recipe, not by coordination.
+4. Small-batch reversible verification → scale up. Stop and find the root cause on persistent failure.
+5. While workers work, the orchestrator does work that does not depend on results. Accept everything together once collected.
 
-#### H. 观测与验证
+#### H. Observation and verification
 
-- 每个工人把人可读转录追加写到 `cache/delegation/live/<delegation_id>/task-N.log`。
-- `delegate_task(action='list')` 随时看在跑的工人：id、目标、状态、转录路径。
-- 实时观测 = tail 转录 + 归队摘要播报。没有内建图形蜂群面板。
-- 工人自报结果仍以可验证句柄复核。转录只是观测，不是证据。
+- Each worker appends a human-readable transcript to `cache/delegation/live/<delegation_id>/task-N.log`.
+- `delegate_task(action='list')` shows running workers at any time: id, goal, status, transcript path.
+- Real-time observation = tail the transcripts + announce the collected summary. There is no built-in graphical swarm panel.
+- Worker self-reported results are still re-checked against verifiable handles. The transcript is observation only, not evidence.
 
-### 4.3 交付摘要三声明
+### 4.3 Three-statement delivery summary
 
-交付必附摘要。三段：
+Delivery must come with a summary. Three paragraphs:
 
-1. **做了什么**：带实锤。文件路径、计数、命令输出。不写「已更新」这类无证据句。
-2. **没做什么**：范围外的项、放弃的项。
-3. **风险与欠账**：已知问题、待拍板项。
+1. **What was done**: with hard proof. File paths, counts, command output. Do not write evidence-free sentences like "updated".
+2. **What was not done**: items out of scope, items abandoned.
+3. **Risks and debt**: known issues, items awaiting a decision.
 
-为什么三声明：验收对照要能分清「做完的」「没做的」「悬着的」。只报做了什么 = 把风险藏进沉默。
-
----
-
-## 5. 两种运行时的衔接
-
-- Runtime B 执行中用户插话 → 按连续处理。结果注入任务，不中断执行。
-- Runtime B 的结论性产物按双存储规则入卡（见 `03-memory-model.md`）。
-- 用户拍板写进决策日志（见 `06-governance.md`）。
-- 判型判错可以改型。从 A 升到 B：补 Task Contract，再开蜂群。从 B 降到 A：收兵，两段式收尾，剩余活改成连续处理。
+Why three statements: acceptance comparison must distinguish "done", "not done", and "hanging". Reporting only what was done = hiding risk in silence.
 
 ---
 
-## 6. 常见误用
+## 5. Handoff between the two runtimes
 
-- 把消息量当判型依据。消息多但结构单一的任务不是 Runtime B。
-- 竞速不预声明选型规则，事后挑赢家。
-- 简报不给全上下文，工人靠猜。工人互相看不见，猜必错。
-- 只给 canonical 路径不定新文件名。工人自造文件名变体，产物找不到。
-- 收工人原始长输出。主脑上下文被淹没。
-- 缺句柄照样收货。没验的活当验过的活。
-- 波次没闸，失败照放下一波。错误滚雪球。
-- 收兵不确认在跑工人。留孤儿工人写坏文件。
-- 只报做了什么，不报没做什么。验收时才发现范围理解不一致。
-- 中途催工人「快点」。催不出结果，只会逼出假 PASS。
+- User interjects during Runtime B execution → handle as continuous. Inject the result into the task; do not interrupt execution.
+- Conclusive products of Runtime B enter cards under the dual-store rule (see `03-memory-model.md`).
+- User decisions go into the decision log (see `06-governance.md`).
+- A misclassification can be changed. From A up to B: add a Task Contract, then open the swarm. From B down to A: recall, two-stage close-out, remaining work switches to continuous handling.
+
+---
+
+## 6. Common misuses
+
+- Using message volume as the classification basis. A task with many messages but a single structure is not Runtime B.
+- A race that does not declare its selection rule in advance and picks a winner after the fact.
+- A brief without full context; workers guess. Workers cannot see each other, so guessing is certain to be wrong.
+- Giving only canonical paths without fixing new file names. Workers invent file name variants and the products cannot be found.
+- Accepting workers' long raw output. The orchestrator's context gets flooded.
+- Accepting deliveries with missing handles. Unverified work treated as verified work.
+- Waves without a gate; releasing the next wave after failures. Errors snowball.
+- Recalling without confirming running workers. Leaving orphan workers that write bad files.
+- Reporting only what was done, not what was not done. Scope misunderstandings surface only at acceptance.
+- Urging workers to "hurry up" mid-way. Urging produces no results, only fake PASSes.

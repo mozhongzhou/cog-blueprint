@@ -1,60 +1,62 @@
 ---
 name: memory-gate
-description: "Use when 要把信息写入长期记忆（retain）。执行写入门控：时机判断、禁项自查、四问过闸。"
+description: "Use when writing information into long-term memory (retain). Executes the memory write gate: timing check, prohibition self-check, and four questions."
 version: 1.0.0
 tags: [discipline, memory]
 ---
 
-# memory-gate — 记忆写入门控
+# memory-gate — Memory Write Gate
 
-> 操作层入口。设计理由与背景见 cog-blueprint 仓库 `docs/03-memory-model.md`；两边都有时，docs 是知识权威，本 skill 是执行入口。
+English | [中文](SKILL.zh.md)
+
+> Operational entry point. For design rationale and background see `docs/03-memory-model.md` in the cog-blueprint repo; when the two differ, docs is the knowledge authority and this skill is the execution entry point.
 
 ## When to Use
 
-- 准备调用 retain 写长期记忆时（无论自动触发还是显式写）。
-- 复杂任务收尾、用户明确要求记录时。
-- 不用于：查询记忆（recall/reflect 是只读操作，不过此闸）。
+- About to call retain to write long-term memory (whether auto-triggered or written explicitly).
+- Wrapping up a complex task, or the user explicitly asks for a record.
+- Not for: querying memory (recall/reflect are read-only operations and do not pass this gate).
 
-## 规则与步骤
+## Rules and Steps
 
-### 时机（先判断该不该此刻写）
+### Timing (first decide whether to write at this moment)
 
-1. 只有两种时机写入：①一段复杂任务收尾；②用户明确要求记录。
-2. `auto_retain` 保持关闭。每轮自动写入是噪声主源。
+1. Only two moments allow writing: ① wrapping up a complex task; ② the user explicitly asks for a record.
+2. Keep `auto_retain` off. Auto-writing every turn is the main source of noise.
 
-### 禁项自查（命中任一，直接不写）
+### Prohibition Self-Check (any hit: do not write)
 
-1. agent 的过程性输出：选项菜单、待选方案罗列、确认请求、进度汇报模板、等待回复的状态句。
-2. 知识正文：定理、公式、长推导。正文归知识库，记忆只留状态事实加指针。
-3. 凭据：密码、API Key、Token。
-4. 一次性寒暄。
+1. Agent process output: option menus, lists of candidate options, confirmation requests, progress report templates, status lines waiting for a reply.
+2. Knowledge body: theorems, formulas, long derivations. Bodies belong in the knowledge base; memory keeps only state facts plus pointers.
+3. Credentials: passwords, API keys, tokens.
+4. One-off pleasantries.
 
-例外：用户对某个选项的拍板结果本身可以记。菜单本身永远不写。
+Exception: the user's decision on an option is itself recordable. The menu itself is never written.
 
-### 四问过闸（逐问回答，全过才写）
+### Four Questions (answer each; write only if all pass)
 
-1. **该不该写**：这是"发生过什么、定了什么、踩了什么坑"吗？是用户拍板或原话，还是自己的推断？推断不写，等确认。
-2. **撞没撞禁项**：对照上面四类禁项。
-3. **自足吗**：一条单独看得懂的事实。对象 + 语境 + 时间锚。用户原话加引号保留，自创命名原样。
-4. **够全吗**：复杂任务收尾覆盖四样——结果、拍板及效力、坑（现象→根因→修法）、指针（文档路径、知识卡名）。只写已发生的陈述句。
+1. **Should it be written**: is this "what happened, what was decided, what pitfall was hit"? Is it the user's decision or exact words, or your own inference? Do not write inferences; wait for confirmation.
+2. **Does it hit a prohibition**: check against the four prohibitions above.
+3. **Is it self-contained**: a single fact readable on its own. Subject + context + time anchor. Keep the user's exact words in quotes; keep self-invented names as-is.
+4. **Is it complete enough**: wrapping up a complex task covers four things — result, decisions and their effect, pitfalls (symptom → root cause → fix), pointers (doc paths, knowledge card names). Write only declarative sentences about what has already happened.
 
-### 写入格式（推荐）
+### Write Format (recommended)
 
-- 事件：一句话说清做了什么。
-- 结果与拍板：定了什么，生效或失效条件。
-- 坑与教训：现象 → 根因 → 修法。
-- 指针：相关文档、知识卡、代码路径。
-- 带域标签 `domain:<值>`，值取自你的域枚举。
+- Event: one sentence on what was done.
+- Result and decisions: what was decided, and the conditions under which it holds or lapses.
+- Pitfalls and lessons: symptom → root cause → fix.
+- Pointers: related docs, knowledge cards, code paths.
+- With domain tag `domain:<value>`, value taken from your domain enum.
 
-### 稳定结论判定
+### Stable Conclusion Rule
 
-- 跨时间 ≥2 次独立情境才算稳定结论。单次表现只作观察。
-- 独立情境 = 不同日期 + 不同任务或主题。同一次会话重复提及不算。
-- 带时效的决策保留时效与作用域；到期后只作历史证据。
+- Only ≥2 independent contexts across time count as a stable conclusion. A single occurrence is an observation only.
+- Independent context = different date + different task or topic. Repeated mentions in the same session do not count.
+- Time-bound decisions keep their validity window and scope; after expiry they serve only as historical evidence.
 
-## 坑
+## Pitfalls
 
-- 把"我准备……""待你确认……"写进记忆。记忆只收已发生的陈述句。
-- 用 PATCH 改记忆原文。那会触发重新嵌入并丢派生数据。要表达新事实，另起一条 retain。
-- 让子代理各自写记忆。长期认知责任在主脑，收尾统一写。
-- 一次好表现就记"已掌握"。等第二次独立情境。
+- Writing "I plan to…" or "awaiting your confirmation…" into memory. Memory takes only declarative sentences about what has already happened.
+- Editing memory text with PATCH. That triggers re-embedding and loses derived data. To express a new fact, retain a new record.
+- Letting subagents write memory on their own. Long-term cognition responsibility rests with the orchestrator; write once at wrap-up.
+- Recording "mastered" after one good performance. Wait for a second independent context.

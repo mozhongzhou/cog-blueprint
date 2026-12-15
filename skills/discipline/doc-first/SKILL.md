@@ -1,49 +1,51 @@
 ---
 name: doc-first
-description: "Use when 要改架构、机制、规则或配置语义。执行文档先行四步与三问检查单。"
+description: "Use when changing architecture, mechanisms, rules, or config semantics. Executes the docs-first four steps and the three-question checklist."
 version: 1.0.0
 tags: [discipline, governance]
 ---
 
-# doc-first — 文档先行
+# doc-first — Docs-First
 
-> 操作层入口。完整流程与理由见 cog-blueprint 仓库 `docs/06-governance.md` §三。
+English | [中文](SKILL.zh.md)
+
+> Operational entry point. For the full flow and rationale see `docs/06-governance.md` §3 in the cog-blueprint repo.
 
 ## When to Use
 
-命中任一即走本流程：
+Any hit runs this flow:
 
-1. 改规则类文档：设计层、规则层、机制层、登记层的规则与口径。
-2. 改能力或配置语义：skill 行为契约、MCP/插件/定时任务的接入与启停、影响行为的配置键。
-3. 改存储结构或口径：记忆库配置、标签口径、路径、端口、命名。
-4. 任何会让既有文档某句话变成假的操作。包括删文件、归档、改名。
+1. Changing rule-type docs: rules and conventions at the design, rule, mechanism, and registry layers.
+2. Changing capability or config semantics: skill behavior contracts, MCP/plugin/scheduled-task integration and enable/disable, config keys that affect behavior.
+3. Changing storage structure or conventions: memory store config, tag conventions, paths, ports, naming.
+4. Any operation that would make a sentence of existing docs false. Including deleting files, archiving, renaming.
 
-豁免（不走提案，但仍不许把文档说假）：纯内容产出、一次性脚本、只读审计、用户临时口头的一次性调整。
+Exemption (no proposal needed, but docs still must not be made false): pure content output, one-off scripts, read-only audits, one-off ad-hoc adjustments the user requests verbally.
 
-## 规则与步骤
+## Rules and Steps
 
-四步顺序不可跳：
+Four steps, order cannot be skipped:
 
-1. **提案（改前）**，四要素缺一不可：改什么（点名到路径或键）｜为什么（用户拍板原话或实测差距）｜影响面（要跟着改的文档、登记、脚本；没有写"无"）｜验收标准（可执行的命令或抽查口径）。小改一行式就够。
-2. **执行**，照提案做，不夹带。要动提案外的东西，停下，另起一条提案。
-3. **三处同步（改完立刻）**：①改权威源文档本体；②决策日志追加结果与落地状态；③按需更新登记表。
-4. **验收**，过三问检查单：
-   - [ ] 文档改了吗？（改的是权威源，不是速览副本）
-   - [ ] 日志/登记记了吗？
-   - [ ] 对齐了吗？（实测抽查，给命令输出或 file:line）
+1. **Proposal (before the change)**, all four elements required: what to change (named down to path or key) | why (the user's deciding words or the measured gap) | impact (docs, registries, scripts that must change along with it; write "none" if none) | acceptance criteria (a runnable command or spot-check convention). A small change needs only a one-liner.
+2. **Execute** as proposed, no extras. To touch anything outside the proposal, stop and start a separate proposal.
+3. **Sync in three places (immediately after)**: ① edit the authoritative source doc itself; ② append the result and landing status to the decision log; ③ update the registry as needed.
+4. **Verify** against the three-question checklist:
+   - [ ] Docs changed? (the authoritative source, not the quick-view copy)
+   - [ ] Log/registry recorded?
+   - [ ] Aligned? (actual spot check, with command output or file:line)
 
-三问全过才算完成。任一没过就记 pending，继续修。
+Only when all three pass is it complete. Any fail: record pending and keep fixing.
 
-## 铁律
+## Iron Rules
 
-1. 没有提案，不改架构文档和机制。纯错别字除外，事后记一行。
-2. 文档与实际不一致 = bug。发现即记 pending，当场修或排期修。
-3. 同一规则只有一个权威源。其他文档只写指针。
-4. 用户拍板原话不改写。
+1. No proposal, no changes to architecture docs and mechanisms. Typos excepted; record a line afterwards.
+2. Docs inconsistent with reality = bug. On discovery, record pending; fix on the spot or schedule the fix.
+3. One rule has only one authoritative source. Other docs carry only pointers.
+4. Do not paraphrase the user's deciding words.
 
-## 坑
+## Pitfalls
 
-- 改了行为规则，没动登记表。结果：账实不符。
-- 文档写"已上线"，没跑命令实测。结果：文档说假话。验证要看实际状态文件。
-- 只在聊天里说"以后要 XX"就算制度。没落盘，不算数。
-- 只改速览，不改权威源。权威源还是旧的。
+- Changed a behavior rule, did not touch the registry. Result: books do not match reality.
+- Docs say "shipped" without running a command to verify. Result: docs lie. Verification must read the actual state file.
+- Saying "from now on XX" only in chat and counting it as a rule. Not on disk, so it does not count.
+- Only editing the quick-view copy, not the authoritative source. The authoritative source stays stale.

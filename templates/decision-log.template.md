@@ -1,73 +1,75 @@
-# 决策日志（模板）
+# Decision Log (Template)
 
-<!-- 填空：用法。把本模板抄成拍板层的正式文件，如 docs/<拍板层>/decision-log.md。填完删注释。 -->
+English | [中文](zh/decision-log.template.md)
 
-定位：一切拍板的唯一流水。
-同一件事的口径，以本文件最新一条为准。
+<!-- Fill in: usage. Copy this template into the formal file of the decision layer, e.g. docs/<decision-layer>/decision-log.md. Delete the comments when you are done. -->
 
-## 标题行格式
+Positioning: the single ledger of every decision.
+When two wordings conflict, the newest entry in this file wins.
 
-```markdown
-# 决策日志
-
-> 唯一拍板流水。只追加，不覆盖，不删旧条目。
-> 口径冲突时，以本文件最新一条为准。
-> 格式说明见 templates/decision-log.template.md。
-```
-
-## 只追加声明
-
-- 新条目加在文件末尾。
-- 旧条目一字不改。改口径就追加新条目，写明"取代 YYYY-MM-DD 条目"。
-- 条目不删除。作废的条目追加状态 dropped，写明原因。
-- 用户原话不改写。原话留档，一字不动。Agent 补注用 `【补注：<内容>】` 隔离。
-
-## 条目格式
-
-每个条目一行主题，七个字段。
-字段顺序固定：日期·主题、问题、选项、选择、影响、落地状态、三问。
+## Header format
 
 ```markdown
-## YYYY-MM-DD · <主题>
+# Decision Log
 
-- 问题：<这一条要拍板什么，一句话>
-- 选项：<A：… ｜ B：… ｜ C：…>
-- 选择：<拍板结果。用户原话留档，一字不动>
-- 影响：<要跟着改的文档、登记、机制、脚本；没有就写"无">
-- 落地状态：proposal → done / dropped
-- 三问：文档改了吗 ☐ ｜ 日志/登记记了吗 ☐ ｜ 对齐了吗 ☐
+> The single ledger of decisions. Append only: never overwrite, never delete old entries.
+> On conflicting wordings, the newest entry in this file wins.
+> Format notes in templates/decision-log.template.md.
 ```
 
-字段说明：
+## Append-only statement
 
-- **日期**：拍板当天，格式 YYYY-MM-DD。
-- **主题**：名词短语。一眼看出拍的什么。
-- **问题**：写清焦点。通常是二选一或多选一。
-- **选项**：全部考虑过的选项。被否的也留着。
-- **选择**：拍板结果。写清谁拍的、依据什么。
-- **影响**：影响面。没影响写"无"，不许空着。
-- **落地状态**：proposal（已提案未执行）→ done（三问全过）/ dropped（放弃，写明原因）。
-- **三问**：三个勾全打才算 done。任一没打，条目停在 proposal，或记 pending。
+- New entries go at the end of the file.
+- Old entries are not changed by a single word. To change a wording, append a new entry and write "supersedes the YYYY-MM-DD entry".
+- Entries are never deleted. For a voided entry, append status dropped and state the reason.
+- The user's own words are never rewritten. Keep the original wording on file, verbatim. Agent annotations are isolated with `【Note: <content>】`.
 
-小改一行式（单文件、无涟漪的变更可并入当日条目）：
+## Entry format
 
-```
-提案：<改什么>｜因为<理由>｜影响<无/…>｜验收<…>
-```
-
-文档先行四步与三问检查单的全文见 `docs/06-governance.md`。
-
-## 附：能力首查留痕格式
-
-新任务可能要造轮子时，先查现成能力。留痕一行，进本日志当天条目。
+Each entry has one topic line and seven fields.
+Field order is fixed: date · topic, question, options, choice, impact, landing status, three questions.
 
 ```markdown
-[能力首查 · YYYY-MM-DD] 任务：<一句话>
- 本地：<扫了什么；命中/未命中>
- 全网：<查没查；有则写来源 + 版本 / 链接>
- 结论：复用 <名称@版本> ｜ 自造（已查无现成方案）
+## YYYY-MM-DD · <topic>
+
+- Question: <what this entry decides, in one sentence>
+- Options: <A: … | B: … | C: …>
+- Choice: <the decision. The user's wording goes on file verbatim>
+- Impact: <documents, registries, mechanisms, scripts to change accordingly; write "none" if there are none>
+- Landing status: proposal → done / dropped
+- Three questions: docs updated? ☐ | log/registry recorded? ☐ | aligned? ☐
 ```
 
-- 找到现成的：记来源加版本，直接复用，不重复造。
-- 找不到：必须记"已查无现成方案"，再动手。
-- 三步都要有实际动作：查了什么、看了什么，写进留痕。
+Field notes:
+
+- **Date**: the day of the decision, format YYYY-MM-DD.
+- **Topic**: a noun phrase. What was decided, at a glance.
+- **Question**: state the focus. Usually pick one of two or one of many.
+- **Options**: every option that was considered. Keep the rejected ones too.
+- **Choice**: the decision. State who decided and on what basis.
+- **Impact**: the blast radius. Write "none" if there is no impact; leaving it blank is not allowed.
+- **Landing status**: proposal (proposed, not executed) → done (all three questions pass) / dropped (abandoned, state the reason).
+- **Three questions**: only when all three boxes are ticked is the entry done. If any box is unticked, the entry stays at proposal or is recorded as pending.
+
+One-line form for small changes (single-file, ripple-free changes may be folded into that day's entry):
+
+```
+Proposal: <what changes> | because <reason> | impact <none/…> | acceptance <…>
+```
+
+For the full text of the four docs-first steps and the three-question checklist, see `docs/06-governance.md`.
+
+## Appendix: capability-first-check trace format
+
+When a new task may mean reinventing the wheel, check for an existing capability first. Leave a one-line trace in that day's entry in this log.
+
+```markdown
+[Capability first check · YYYY-MM-DD] Task: <one sentence>
+ Local: <what was scanned; hit / miss>
+ Web: <searched or not; if found, write source + version / link>
+ Conclusion: reuse <name@version> | build (checked, no existing solution)
+```
+
+- Found an existing one: record source plus version, reuse it directly, do not rebuild.
+- Not found: you must record "checked, no existing solution" before you start work.
+- All three steps must show real action: what was searched, what was looked at, all written into the trace.

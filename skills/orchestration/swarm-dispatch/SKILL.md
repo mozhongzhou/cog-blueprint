@@ -1,42 +1,44 @@
 ---
 name: swarm-dispatch
-description: "Use when 大活要拆给多个子代理并行执行（蜂群派工）。执行立约、派工、验收、收兵全流程。"
+description: "Use when a large job must be split across multiple subagents running in parallel (swarm dispatch). Executes the full flow: contract, dispatch, acceptance, stand-down."
 version: 1.0.0
 tags: [orchestration, swarm]
 ---
 
-# swarm-dispatch — 蜂群派工
+# swarm-dispatch — Swarm Dispatch
 
-> 操作层入口。协议全文与理由见 cog-blueprint 仓库 `docs/05-runtime.md` §4。简报格式用 `templates/swarm-brief.template.md`。
+English | [中文](SKILL.zh.md)
+
+> Operational entry point. For the full protocol and rationale see `docs/05-runtime.md` §4 in the cog-blueprint repo. Use `templates/swarm-brief.template.md` for the brief format.
 
 ## When to Use
 
-- 任务能拆成独立子任务并行，且用户离场、长周期自治（Runtime B）。
-- 不用于：用户在场的高频问答（那是 Runtime A，直接做）。
-- 判型三问：用户在场高频互动吗？反馈周期分钟级还是小时/天级？需要长时间自主执行吗？不确定默认 Runtime A。
+- The task splits into independent subtasks that run in parallel, with the user away and long-horizon autonomy (Runtime B).
+- Not for: high-frequency Q&A with the user present (that is Runtime A; just do it).
+- Three typing questions: is the user present for high-frequency interaction? Is the feedback loop minutes-level or hours/days-level? Is long autonomous execution needed? When unsure, default to Runtime A.
 
-## 规则与步骤
+## Rules and Steps
 
-1. **立 Task Contract**（四要素）：目标（可验收一句话）｜范围（做什么、显式写不做什么）｜禁改清单｜交付物清单+验收标准。并行拆分：独立才并行，有依赖就串行。
-2. **开工前三声明**：完成判据+交付物｜形状声明（分片/竞速/混合；竞速派工前声明选型规则 first pass / rank all / best-of，禁事后挑赢家）｜依赖表 depends_on → 波次表 + TASK.md 进度账。
-3. **计划审查闸**：定稿前派一个审查工专查缺依赖、顺序错、漏边界、缺验证。通过才开波。
-4. **派工**：一次消息派满一波；每个工人给全上下文（互相看不见）；canonical 路径+新文件名预先点名；共享资源归属先定；工人只 stage 自己的文件、只 commit 禁 push。
-5. **收报单**：工人只许三态之一——PASS（附证据句柄）/ ISSUES（列全部问题）/ BLOCKED（写卡点）。句柄 = SHA/路径/计数/方法。缺句柄打回一次，二次仍缺记 gap，gap 不算通过、进对账入账。
-6. **波次闸**：每波全员处置完才放下一波。失败重试上限 2 次指数退避，二次失败升级用户。转录无进展判死回收。
-7. **两段式收兵**：先令全员交最终报单，收齐才收；确认无在跑工人、TASK.md 全部收口才算收工。
-8. **交付摘要三声明**：做了什么（带实锤）｜没做什么｜风险与欠账。
+1. **Establish the Task Contract** (four elements): goal (one verifiable sentence) | scope (what to do, and explicitly what not to do) | do-not-touch list | deliverable list + acceptance criteria. Parallel split: only independent work runs in parallel; dependencies run serially.
+2. **Three declarations before starting**: completion criteria + deliverables | shape declaration (shard / race / hybrid; before race dispatch declare the selection rule first pass / rank all / best-of; no picking the winner after the fact) | dependency table depends_on → wave table + TASK.md progress ledger.
+3. **Plan review gate**: before finalizing, assign a reviewer worker to check specifically for missing dependencies, wrong order, missed boundaries, and missing verification. Open the wave only after it passes.
+4. **Dispatch**: send a full wave in one message; give every worker full context (they cannot see each other); name canonical paths + new filenames up front; settle ownership of shared resources first; workers stage only their own files, commit only, never push.
+5. **Collect reports**: workers may report only one of three states — PASS (with evidence handle) / ISSUES (list all issues) / BLOCKED (state the blocker). A handle = SHA / path / count / method. Missing handle: send back once; still missing the second time: record a gap; a gap is not a pass and enters the reconciliation ledger.
+6. **Wave gate**: the next wave opens only after every worker in the current wave is handled. Failed retries capped at 2 with exponential backoff; a second failure escalates to the user. A transcript with no progress is judged dead and reclaimed.
+7. **Two-phase stand-down**: first order all workers to submit final reports; collect them all before standing down; only with no running workers confirmed and TASK.md fully closed is the job done.
+8. **Delivery summary three declarations**: what was done (with hard evidence) | what was not done | risks and debts.
 
-## 铁律
+## Iron Rules
 
-- 任务可以委派，长期认知责任不可委派。工人产出不直接进长期记忆，主脑收尾统一写。
-- 工人自判只证明自洽不证明正确。主脑必须抽样复验，抽样强制覆盖稀少类别。
-- 失败如实报，不编造。
+- Tasks can be delegated; long-term cognition responsibility cannot. Worker output does not go directly into long-term memory; the orchestrator writes once at wrap-up.
+- A worker's self-judgment proves consistency, not correctness. The orchestrator must spot-check; sampling must force coverage of rare categories.
+- Report failures truthfully; never fabricate.
 
-## 坑
+## Pitfalls
 
-- 把消息量当判型依据。结构单一的大聊天不是 Runtime B。
-- 简报不给全上下文。工人互相看不见，猜必错。
-- 缺句柄照样收货。没验的活当验过的活，后面全白干。
-- 收兵不确认在跑工人。留孤儿工人写坏文件。
-- 只报做了什么。验收时才发现范围理解不一致。
-- 中途催工人"快点"。催不出结果，只会逼出假 PASS。
+- Using message volume as the typing criterion. A large single-structured chat is not Runtime B.
+- Briefs without full context. Workers cannot see each other; guessing is guaranteed to be wrong.
+- Accepting deliverables without handles. Unverified work treated as verified makes all later work wasted.
+- Standing down without confirming running workers. Orphan workers left behind corrupt files.
+- Reporting only what was done. Scope misunderstanding surfaces only at acceptance.
+- Urging workers to "hurry up" mid-way. Urging yields no results, only fake PASSes.

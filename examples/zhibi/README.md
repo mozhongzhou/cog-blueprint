@@ -1,41 +1,43 @@
-# 案例：织笔——一个长篇小说作者的 cog（虚构完整实例）
+# Case: 织笔 (Zhibi) — a cog for a long-form novelist (complete fictional instance)
 
-> **【虚构案例】** 主人公、小说、设定、卡片内容全部虚构。本案例示范"装好之后整个系统长什么样"，供对照抄形状，不抄内容。
-> 对应关系：本案例的 SOUL 就是 `templates/SOUL.sample.md`（单份原则，不重复放）。
+English | [中文](README.zh.md)
 
-## 主人档案
+> **【Fictional case】** The protagonist, the novel, the settings and the card contents are all fictional. This case shows "what the whole system looks like once it is set up", for you to copy the shape, not the content.
+> Correspondence: the SOUL of this case is `templates/SOUL.sample.md` (single-source rule; not duplicated here).
 
-- 职业：长篇奇幻小说作者，连载第三年，正在写第二部。
-- 痛点：设定前后矛盾、伏笔埋了忘收、写到后面不记得开头的细节。
+## Owner profile
 
-## 开工三问的答案（AGENT.md §2 的样子）
+- Occupation: long-form fantasy novelist, third year of serialization, currently writing book two.
+- Pain points: settings that contradict each other, foreshadowing planted and then forgotten, details from the opening lost by the time they write the later chapters.
 
-1. **领域与用途**：长篇小说创作。服务设定管理、伏笔追踪、写作历程记忆。
-2. **节奏偏好**：日常连续交互为主（写到哪问到哪）；每月一次间断大活（全书伏笔盘点）。
-3. **隐私边界**：未发表手稿原文永不进记忆、永不对外分享；设定与人物小传可进知识库（本机）。
+## Answers to the three kickoff questions (the §2 pattern from AGENT.md)
 
-## 五处适配（AGENT.md §3 的实装样）
+1. **Domain and use**: long-form fiction writing. Serves setting management, foreshadowing tracking, memory of the writing history.
+2. **Rhythm preference**: mainly daily continuous interaction (writing and asking as they go); once a month a discrete big job (a foreshadowing audit of the whole book).
+3. **Privacy boundary**: unpublished manuscript text never enters memory and is never shared externally; settings and character sketches may enter the knowledge base (locally).
 
-| 改哪 | 本案例的改法 | 文件 |
+## Five adaptations (what the §3 pattern from AGENT.md looks like implemented)
+
+| What changes | This case's change | File |
 |---|---|---|
-| SOUL | 使命=积累并调用世界观/人物/伏笔；自加原则 4.9「不代笔」 | `templates/SOUL.sample.md` |
-| 域枚举 | writing / worldbuilding / research / life / admin | `domain-enum.md` |
-| 知识卡型 | 设定卡 / 人物卡 / 伏笔卡 | `知识卡模板.md` |
-| 记忆引导词 | 按"设定拍板、伏笔埋收、写作坑"改写 | `bank-mission.json` |
-| skill 方向 | 通用四件直接装；长出领域件 `plot-audit`（伏笔盘点） | 见下 |
+| SOUL | mission = accumulate and call upon world/characters/foreshadowing; self-added principle 4.9 "no ghostwriting" | `templates/SOUL.sample.md` |
+| Domain enumeration | writing / worldbuilding / research / life / admin | `domain-enum.md` |
+| Knowledge card types | setting card / character card / foreshadowing card | `知识卡模板.md` |
+| Memory guidance prompt | rewritten around "setting decisions, foreshadowing plantings and payoffs, writing pitfalls" | `bank-mission.json` |
+| skill direction | the four general items installed as-is; domain item `plot-audit` (foreshadowing audit) grew out | see below |
 
-## 案例文件
+## Case files
 
-- `domain-enum.md` — 域枚举定稿与切分理由
-- `知识卡模板.md` — 三型卡的结构
-- `cards/` — 三张示例卡（设定卡、人物卡、伏笔卡），带成对双链
-- `bank-mission.json` — 记忆引导词实装版
-- `decision-log.md` — 拍板与能力首查留痕的样子
-- `task-contract-伏笔盘点.md` — 一个真任务的契约（每月大活）
-- `acceptance.md` — 复刻验收十条的填写样子
+- `domain-enum.md` — final domain enumeration and the reasons for the split
+- `知识卡模板.md` — the structure of the three card types
+- `cards/` — three sample cards (setting card, character card, foreshadowing card) with paired bidirectional links
+- `bank-mission.json` — the implemented version of the memory guidance prompt
+- `decision-log.md` — what decisions and capability-first checks look like on record
+- `task-contract-伏笔盘点.md` — the contract for one real task (the monthly big job)
+- `acceptance.md` — a filled-in example of the ten replication acceptance items
 
-## 读法
+## How to read
 
-1. 先看 `cards/` 三张卡——知识库的日常就是这个样子。
-2. 再看 `bank-mission.json` 与 `decision-log.md`——记忆与治理的样子。
-3. 最后看 `task-contract-伏笔盘点.md` 与 `acceptance.md`——大活与验收的样子。
+1. Start with the three cards in `cards/` — this is what the knowledge base looks like day to day.
+2. Then `bank-mission.json` and `decision-log.md` — what memory and governance look like.
+3. Finally `task-contract-伏笔盘点.md` and `acceptance.md` — what a big job and acceptance look like.

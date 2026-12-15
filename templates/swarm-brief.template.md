@@ -1,81 +1,83 @@
-# 蜂群工人简报（模板）
+# Swarm Worker Brief (Template)
 
-<!-- 填空：用法。主脑按本模板给每个工人写简报。一份简报独立自足，工人互相看不见。填完删注释。 -->
+English | [中文](zh/swarm-brief.template.md)
 
-背景机制见 `docs/05-runtime.md`。任务契约用 `templates/task-contract.template.md`。
+<!-- Fill in: usage. The orchestrator writes one brief per worker from this template. Each brief stands on its own; workers cannot see each other. Delete the comments when you are done. -->
 
-## 一、工人简报（逐工人复制）
+Background mechanisms in `docs/05-runtime.md`. For the task contract use `templates/task-contract.template.md`.
+
+## 1. Worker brief (copy per worker)
 
 ```
-【任务】T<N>: <名称>
-【目标】<一句话完成判据：什么算完>
-【切片】<第 x–y 条 | 文件清单 | 竞速题面（全部臂同题）>
-【验收】<验收标准>
-【验证方法】<exact command / 抽样口径 / 方法名；测量类点名样本数、一采是什么、顺序>
-【句柄要求】结果必须回显：<SHA xxxx | 路径 ... | 计数 ... | 方法 ...>
-【路径纪律】允许写：<canonical 路径清单 + 预定新文件名>；清单外先停先报；禁自造文件名变体
-【共享资源】<无 | 文件 X（归 T3）>——未点名的共享资源不许碰
-【git 纪律】只 stage 本任务文件；只 commit 禁 push（非 git 任务删此行）
-【报单格式】只许三态之一 + 证据句柄 + 全部问题清单（见下）
-【产出回填】TASK.md 本任务条目：status / log / files 三字段由你回填
+[Task] T<N>: <name>
+[Goal] <one-sentence completion criterion: what counts as done>
+[Slice] <items x–y | file list | race prompt (all arms get the same prompt)>
+[Acceptance] <acceptance criteria>
+[Verification method] <exact command / sampling basis / method name; for measurements, name the sample size, what the first sample is, and the order>
+[Handle requirement] Results must echo back: <SHA xxxx | path ... | count ... | method ...>
+[Path discipline] Allowed to write: <canonical path list + planned new file names>; outside the list, stop and report first; inventing file name variants is forbidden
+[Shared resources] <none | file X (owned by T3)>——shared resources not named here must not be touched
+[git discipline] Stage only this task's files; commit only, no push (delete this line for non-git tasks)
+[Report format] Only one of three states + evidence handle + full list of issues (see below)
+[Fill back output] TASK.md entry for this task: you fill back the three fields status / log / files
 ```
 
-## 二、四个字段怎么写
+## 2. How to write the four fields
 
-- **目标**：一句话完成判据。工人读完能判"做到没有"。
-- **精确切片**：点名范围。分片用位置窗口（如第 x–y 条）或文件清单。竞速臂给同一题面。
-  - 大批量同构任务的切片靠确定性分窗防重叠：所有工人用同一个剩余池配方（扣除已完成批加保留样本），按位置窗口取段，并自证与已生成批次交集为 0。工人互不可见，靠配方分工，不靠协调。
-- **验收标准**：可执行判据。命令、计数、抽查口径，三者至少给一个。
-- **验证方法**：写明命令或口径。测量类点名样本数、采样顺序、一采是什么。
+- **Goal**: a one-sentence completion criterion. After reading it, a worker can tell whether it is done.
+- **Exact slice**: name the range. Slices use a positional window (e.g. items x–y) or a file list. Race arms get the same prompt.
+  - For large batches of homogeneous tasks, slices are kept from overlapping by deterministic windowing: every worker uses the same remaining-pool recipe (minus completed batches plus hold-out samples), takes a segment by positional window, and proves its intersection with already-generated batches is 0. Workers cannot see each other, so division of labor comes from the recipe, not from coordination.
+- **Acceptance criteria**: executable criteria. Give at least one of the three: command, count, sampling basis.
+- **Verification method**: write the command or the basis. For measurements, name the sample size, the sampling order, and what the first sample is.
 
-## 三、报单词汇（工人只许用这三态）
+## 3. Report vocabulary (workers may use only these three states)
 
-- **PASS** —— 完成判据达成。附证据句柄，必须回显简报点名的口径。
-- **ISSUES** —— 发现可证问题。列出全部可证问题，不只第一个。每条附证据。能修的修，不能修的标注。
-- **BLOCKED** —— 干不下去。写明卡点、已尝试、需要什么才能继续。禁止硬凑 PASS。
+- **PASS** —— the completion criterion is met. Attach an evidence handle, and echo back exactly what the brief names.
+- **ISSUES** —— provable problems found. List every provable problem, not just the first. Attach evidence to each. Fix what can be fixed, flag what cannot.
+- **BLOCKED** —— cannot proceed. State the blocker, what was tried, and what is needed to continue. Forcing a PASS is forbidden.
 
-证据句柄四种：SHA、路径、计数、方法。
-缺句柄的报单不算报单。
-工人掉线：主脑按 N-1 继续，并在汇总里记录缺席者。
+There are four kinds of evidence handle: SHA, path, count, method.
+A report without a handle is not a report.
+Worker goes offline: the orchestrator continues with N-1 and records the absentee in the summary.
 
-## 四、纪律要点
+## 4. Discipline points
 
-路径纪律：
+Path discipline:
 
-- canonical 路径预先点名。简报里写清允许写的路径清单与预定新文件名。
-- 清单外先停先报。要动清单外的路径，停下报主脑，不自作主张。
-- 禁自造文件名变体。
-- 共享触碰文件先定归属。未点名的共享资源不许碰。
+- Canonical paths are named up front. The brief states the allowed path list and the planned new file names.
+- Outside the list: stop and report first. To touch a path outside the list, stop and report to the orchestrator; do not decide on your own.
+- Inventing file name variants is forbidden.
+- Assign ownership of shared files before touching them. Shared resources not named in the brief must not be touched.
 
-git 纪律：
+git discipline:
 
-- 只 stage 本任务的文件。
-- 只 commit，禁 push。
+- Stage only this task's files.
+- Commit only, no push.
 
-报单纪律：
+Report discipline:
 
-- 缺句柄打回一次后记 gap。缺句柄 → 打回重派一次，要求补齐。二次仍缺 → 记 gap。
-- gap 不算通过。gap 进对账账目显式入账，不许悄悄含混过去。
-- 不收工人原始长输出，只收摘要。
+- A report missing a handle is sent back once, then recorded as a gap. Missing handle → send back and re-dispatch once, asking for the handle to be supplied. Still missing on the second round → record a gap.
+- A gap does not count as a pass. Gaps are explicitly booked into the reconciliation ledger; they must not be quietly glossed over.
+- Do not collect the worker's raw long output, only the summary.
 
-波次纪律：
+Wave discipline:
 
-- 一次消息派满一波。每个工人给全上下文：路径、约束、输出格式。工人互相看不见。
-- 每波全员 PASS / ISSUES 处置完毕，才放下一波。
-- 失败重试上限 2 次，指数退避。二次失败升级给用户。
-- 转录无进展判死 → 任务回收重派。
-- 中途可加料、可收兵。失败如实报，不编造。
+- Dispatch a full wave in one message. Give every worker full context: paths, constraints, output format. Workers cannot see each other.
+- Release the next wave only after every worker's PASS / ISSUES in the current wave has been handled.
+- Retry limit on failure is 2, with exponential backoff. A second failure escalates to the user.
+- Transcription with no progress is declared dead → the task is reclaimed and re-dispatched.
+- Mid-run you may add work or call the troops back. Report failures honestly; never fabricate.
 
-质量纪律：
+Quality discipline:
 
-- 金标准类任务 hold-out：持卷人不给工人看答案。
-- 工人自判金标准只证明自洽，不证明正确。主脑必须抽样复验。
-- 抽样强制覆盖稀少类别。随机抽样会整类漏掉。
-- 复验通过才允许写入正式存储。盲判原件留档，不按标准答案回改。
-- 小批可逆验证 → 放大。持久失败停下来查根因。
-- 工人干活时，主脑做不依赖结果的活。收齐后统一验收。
+- Hold-out for gold-standard tasks: the exam holder does not show the answer to workers.
+- A worker judging its own gold standard proves only self-consistency, not correctness. The orchestrator must verify by sampling.
+- Sampling must cover rare categories. Random sampling drops whole categories.
+- Write to the official store only after re-verification passes. Keep the blind judgment original on file; do not revise it to match the answer key.
+- Small reversible validation first → then scale up. On persistent failure, stop and find the root cause.
+- While workers work, the orchestrator does work that does not depend on results. Accept everything together once collected.
 
-收兵纪律：
+Stand-down discipline:
 
-- 两段式收兵。先令所有工人交最终报单，收齐才收。
-- 确认无在跑工人、TASK.md 全部 status 收口，才算收工。
+- Two-phase stand-down. First order all workers to submit their final reports; collect them all before standing down.
+- Confirm no workers are running and every status in TASK.md is closed out before calling it done.

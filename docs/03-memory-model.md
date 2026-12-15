@@ -1,273 +1,275 @@
-# 双存储记忆模型
+# Dual-Store Memory Model
 
-认知伙伴的记忆分两个存储。知识库管结论。过程记忆管过程。
-本文讲四件事：怎么判别内容进哪个库；知识卡怎么写；过程记忆的写入门控；怎么读记忆。
-分层声明：本文的判别、门控、演化规则是**机制**（工具无关）；文中 Obsidian / Hindsight 是知识层与记忆层插槽的**现役实现**（可换）。插槽契约与换件步骤见 `docs/00-core-ideas.md` §三。
+English | [中文](zh/03-memory-model.md)
 
-## 0. 术语约定
+The cognitive partner's memory is split across two stores. The knowledge base handles conclusions. Process memory handles process.
+This document covers four things: how to decide which store content goes into; how to write knowledge cards; the write gate for process memory; how to read memory.
+Layering note: the discrimination, gating and evolution rules in this document are **mechanisms** (tool-agnostic); Obsidian / Hindsight here are the **current implementations** of the knowledge-layer and memory-layer slots (replaceable). For slot contracts and replacement steps see `docs/00-core-ideas.md` §3.
 
-全文一义，后面不再换叫法：
+## 0. Terminology
 
-- **知识库**：Obsidian 的 vault。结论性知识的唯一正本。
-- **知识卡**：知识库里的一篇笔记。一条能独立成立的结论。
-- **过程记忆**：Hindsight 记忆库。经历、决定、观察、认知变化。
-- **门控**：写入前的过滤规则。命中禁项就不写。
-- **Learning Event**：一次学习事件的状态事实。例如「某方法被确认有效」。
-- **域标签**：写入时打的 `domain:<值>` 标签。标这条记忆属于哪个认知域。
-- **双链**：`[[卡名]]` 形式的笔记互链。Obsidian 按文件名解析目标。
-- **图谱**：Obsidian 自带关系图（Ctrl+G）。随双链实时生长。
+One meaning throughout; the naming does not change later:
 
-## 1. 判别一句话
+- **Knowledge base**: the Obsidian vault. The single authoritative copy of conclusion knowledge.
+- **Knowledge card**: one note in the knowledge base. One conclusion that stands on its own.
+- **Process memory**: the Hindsight memory store. Experiences, decisions, observations, cognitive change.
+- **Gate**: the filter rule applied before writing. If it hits a banned item, do not write.
+- **Learning Event**: the state fact of one learning event. For example, "a certain method was confirmed effective".
+- **Domain tag**: the `domain:<value>` tag applied on write. It marks which cognitive domain this memory belongs to.
+- **Bidirectional link**: a note-to-note link in the form `[[card name]]`. Obsidian resolves the target by file name.
+- **Graph**: Obsidian's built-in relationship graph (Ctrl+G). It grows live with the bidirectional links.
 
-**这是「结论」还是「过程」？结论进知识库，过程进过程记忆。**
+## 1. The One-Sentence Discriminator
 
-- 结论：脱离当天语境仍然成立的知识。概念、定理、方法、口诀、定论。
-- 过程：发生过的事。决定、偏好口径、坑与教训、认知变化、观察。
+**Is this a conclusion or a process? Conclusions go to the knowledge base, process goes to process memory.**
 
-判别不看长短，看会不会随时间失效。
-「某方法在某条件下成立」是结论。
-「今天确认了某方法好用」是过程。
+- Conclusion: knowledge that still holds when detached from the day's context. Concepts, theorems, methods, mnemonics, verdicts.
+- Process: things that happened. Decisions, preference conventions, pitfalls and lessons, cognitive change, observations.
 
-（类比）知识库像教材，过程记忆像工作日志。教材改版要重写条目，日志只追加。此处是类比，两者实际机制不同。
+The test is not length; it is whether the content expires with time.
+"Method X holds under condition Y" is a conclusion.
+"Today we confirmed method X works well" is a process.
 
-设计理由：两种内容的生命周期不同。
+(Analogy) The knowledge base is like a textbook, process memory is like a work log. A new textbook edition rewrites entries; a log only appends. This is an analogy; the two actual mechanisms differ.
 
-- 结论要精炼、可检索、可图谱化。结论会演化，新结论取代旧结论。
-- 过程要完整、带时间、可追溯。过程只追加，不覆盖。
-- 混在一个库里有两个后果：图谱被流水污染；检索被资料稀释。
+Design rationale: the two kinds of content have different lifecycles.
 
-## 2. 两个存储的分工
+- Conclusions must be concise, searchable and graphable. Conclusions evolve; new conclusions supersede old ones.
+- Process must be complete, time-stamped and traceable. Process is append-only, never overwritten.
+- Mixing them in one store has two consequences: the graph is polluted by logs; retrieval is diluted by material.
 
-### 2.1 知识库（Obsidian）存什么
+## 2. Division of Labor Between the Two Stores
 
-存：与 agent 交流中产生的结论性内容。概念卡、方法卡、口诀、体系图、定论。
-判据：这是自己消化后的产出。
+### 2.1 What the Knowledge Base (Obsidian) Stores
 
-不存：抄料。网上复制的资料、从书里清洗出的文本，都不进知识库。
-理由：抄料污染图谱。图谱只画自己的知识骨架。抄来的资料看不出理解的进步，还与知识卡重复。
+Stores: conclusion-type content produced in interaction with the agent. Concept cards, method cards, mnemonics, system diagrams, verdicts.
+Criterion: this is output you have digested yourself.
 
-两条铁则：
+Does not store: copied material. Material copied from the web or text cleaned out of books does not go into the knowledge base.
+Rationale: copied material pollutes the graph. The graph draws only your own knowledge skeleton. Copied material shows no progress in understanding and duplicates knowledge cards.
 
-- **可视化单源**：知识图谱的唯一正主是 Obsidian 自带关系图（Ctrl+G）。不另造静态图重复呈现。代码绘图只用于知识总结图、图解。
-- **单份原则**：一份知识全库只存一份正本。发现重复副本时，先逐文件校验内容全同，登记清单，再删副本。
+Two iron rules:
 
-### 2.2 过程记忆（Hindsight）存什么
+- **Single source for visualization**: the sole owner of the knowledge graph is Obsidian's built-in relationship graph (Ctrl+G). Do not build a separate static graph that presents the same thing. Code-drawn graphics are used only for knowledge summary diagrams and explanatory figures.
+- **Single-source rule**: one piece of knowledge exists as one authoritative copy in the whole base. When duplicate copies are found, first verify file by file that the content is identical, register the list, then delete the copies.
 
-存：发生过什么。决定、偏好口径、坑与教训、里程碑、学习进展、待办。
-定位：只存过程加指针。知识正文不进。正文归知识库，过程记忆只留路径指针。
+### 2.2 What Process Memory (Hindsight) Stores
 
-Hindsight 把记忆分五类语义：
+Stores: what happened. Decisions, preference conventions, pitfalls and lessons, milestones, learning progress, to-dos.
+Positioning: stores process plus pointers only. Knowledge text does not go in. Text belongs to the knowledge base; process memory keeps only path pointers.
 
-- **World（世界事实）**：关于用户、他人、物、世界的事实。用户说的话归这里。
-- **Experience（经历）**：agent 的第一人称经历、动作、观察。
-- **Observation（观察）**：从多条事实归纳的稳定信念。Hindsight 的整合管线自动生成，自带证据链。agent 不直接写。
-- **Mental Model（心智模型）**：常驻问题的预写答案文档。后台自动刷新。可选项。不配零损失；每次刷新走 LLM 循环，有成本。
-- **Entity / Relationship**：记忆涉及的实体与关系。供检索用。它不是领域知识图谱。
+Hindsight divides memory into five semantic types:
 
-三个操作与语义：
+- **World**: facts about the user, other people, objects, the world. What the user says goes here.
+- **Experience**: the agent's first-person experiences, actions, observations.
+- **Observation**: stable beliefs induced from multiple facts. Generated automatically by Hindsight's consolidation pipeline, with an evidence chain attached. The agent does not write these directly.
+- **Mental Model**: pre-written answer documents for recurring questions. Refreshed automatically in the background. Optional. Not configuring it loses nothing; each refresh goes through an LLM loop and has a cost.
+- **Entity / Relationship**: entities and relations involved in memories. Used for retrieval. It is not a domain knowledge graph.
 
-- `retain()`：写入长期记忆。唯一的主动写操作。
-- `recall()`：找具体历史、具体事实。
-- `reflect()`：综合长期模式、趋势、认知变化、跨事件分析。
-- 判别：具体历史事实用 recall；长期模式用 reflect。不用 reflect 查具体事实。
-- recall 与 reflect 只读。reflect 的结果不得绕过写入纪律当写入。写入只走 retain。
+Three operations and their semantics:
 
-Hermes 侧的默认行为：每回合自动 recall（预取相关记忆）。auto_retain 关，不自动写。写入门控见 §5。
+- `retain()`: write into long-term memory. The only active write operation.
+- `recall()`: find specific history, specific facts.
+- `reflect()`: synthesize long-term patterns, trends, cognitive change, cross-event analysis.
+- Discriminator: use recall for specific historical facts; use reflect for long-term patterns. Do not use reflect to look up specific facts.
+- recall and reflect are read-only. Results from reflect must not bypass write discipline to become writes. Writes go through retain only.
 
-### 2.3 三层禁区
+Default behavior on the Hermes side: automatic recall each turn (prefetching relevant memories). auto_retain is off, so nothing is written automatically. For the write gate see §5.
 
-1. **权威正文不进知识卡。** 权威资料（大纲条文、标准原文、教材正文）留在权威资料库，由专用工具读取。知识卡只存自己的理解与方法。回链权威条目的编号。
-2. **知识正文不进过程记忆。** 定理、公式、推导不进 Hindsight。过程记忆只记「何时学到、确认什么口径」的状态事实。正文留知识库的路径指针。
-3. **经历流水不进知识卡。** 哪天干了什么、坑与教训、决定，归过程记忆。知识卡不抄对话流水。
+### 2.3 Three Prohibited Zones
 
-设计理由：一物一仓，不重不漏。同一内容存两处，必然一处过期。每类资产只有一个权威位置、一个写入出口。
+1. **Authoritative text does not enter knowledge cards.** Authoritative material (outline provisions, standard wording, textbook text) stays in the authoritative material store and is read by dedicated tools. Knowledge cards hold only your own understanding and methods. Link back to the identifier of the authoritative entry.
+2. **Knowledge text does not enter process memory.** Theorems, formulas, derivations do not go into Hindsight. Process memory records only state facts such as "when it was learned, which convention was confirmed". Text keeps a path pointer to the knowledge base.
+3. **Experience logs do not enter knowledge cards.** What was done on which day, pitfalls and lessons, decisions belong to process memory. Knowledge cards do not copy conversation logs.
 
-完整的资产分工（五样）：
+Design rationale: one thing, one store; no duplication, no omission. If the same content is stored in two places, one will inevitably go stale. Each asset class has exactly one authoritative location and one write exit.
 
-- **原始资料**：只读。不加工，不移动。
-- **权威正文库**：标准表述的唯一正本。工具直接读。不自行重写权威内容。
-- **skills**：稳定方法。可复用的工作流。
-- **知识卡**：结论性知识。自己的消化产出。
-- **产物文件**：项目工作区的原始产出。原地不动，只被引用。
+The full asset division (five kinds):
 
-### 2.4 记忆与系统其他部分的边界
+- **Raw material**: read-only. Not processed, not moved.
+- **Authoritative text store**: the single authoritative copy of standard wording. Tools read it directly. Do not rewrite authoritative content yourself.
+- **skills**: stable methods. Reusable workflows.
+- **Knowledge cards**: conclusion knowledge. Your own digested output.
+- **Artifact files**: the raw output of a project workspace. They stay in place and are only referenced.
 
-- 只存有长期价值的信息。当前瞬时状态留在会话或任务文件。不机械同步进过程记忆。
-- 记忆可以影响具体行为。记忆不能自动重写 SOUL 的身份、使命、原则。
-- skill 定义「能做什么」。过程记忆提供「记住了什么」。两者互不替代。
-- 外部资料不进过程记忆。搜索结果默认是当前任务的上下文。只有形成新的持久认知，才按 §5 的门控写入。
+### 2.4 Boundaries Between Memory and Other Parts of the System
 
-## 3. 知识卡：写入触发与硬门槛
+- Store only information with long-term value. Current transient state stays in the session or task files. Do not mechanically sync it into process memory.
+- Memory may influence concrete behavior. Memory must not automatically rewrite SOUL's identity, mission or principles.
+- Skills define what you can do. Process memory provides what you remember. Neither substitutes for the other.
+- External material does not enter process memory. Search results are by default context for the current task. Only when they form new durable cognition are they written under the §5 gate.
 
-日常不写卡。写卡是例外动作。
-理由：知识卡是给未来的自己读的。塞满零散结论的卡库等于没有卡库。
+## 3. Knowledge Cards: Write Triggers and Hard Thresholds
 
-### 3.1 入卡三触发
+Do not write cards routinely. Writing a card is an exception.
+Rationale: knowledge cards are written for your future self to read. A card store stuffed with scattered conclusions is the same as no card store.
 
-满足其一才写：
+### 3.1 Three Triggers for Card Creation
 
-1. **用户明说必写。** 用户点名要留的结论。
-2. **agent 判断**，且只限四类：
-   - 新方法被确认有效；
-   - 旧误解被纠正；
-   - 口诀、命名定稿；
-   - 章节、模块收官的定论。
-3. **其余不写。** 聊天里的零散结论留在对话里。
+Write only if one of these is met:
 
-### 3.2 两个硬门槛
+1. **The user explicitly says it must be written.** A conclusion the user names for keeping.
+2. **Agent judgment**, limited to four classes only:
+   - a new method is confirmed effective;
+   - an old misconception is corrected;
+   - a mnemonic or naming is finalized;
+   - a chapter- or module-closing verdict.
+3. **Everything else is not written.** Scattered conclusions in chat stay in the conversation.
 
-触发之后还要过两关。缺一不写。
+### 3.2 Two Hard Thresholds
 
-1. **能独立成卡。** 抽掉当天对话，这张卡单独看得懂。有对象、有条件、有结论。碎片不成卡。
-2. **不写抄料。** 抄来的资料、原文清洗件不入卡。卡里是自己的理解。
+After a trigger, two more gates must be passed. Miss one and you do not write.
 
-### 3.3 写卡动作
+1. **It can stand alone as a card.** Remove that day's conversation and the card is still understandable on its own. It has an object, a condition, a conclusion. Fragments do not make a card.
+2. **No copied material.** Copied material and cleaned-up source text do not enter cards. A card holds your own understanding.
 
-- 写前报卡名，写后给链接。用户始终知道写了什么、落在哪。
-- 卡头 frontmatter 带 `domain`、`tags`、`source`。`source` 标学习事件的指针。过程细节去过程记忆查。
-- 双链写 `[[卡名]]`。关联写在卡尾 `## 关联` 段：`- [[目标卡名]]（关系短语）`。关系短语写「为什么相关」。A 链 B，B 必回链 A。
-- 用户自创的命名、口诀原样做卡名与双链目标。不改写，不另造叫法。
-- 新增或改名后验链：全库扫 `[[...]]`，逐个核对目标文件存在。在 Obsidian 外改名不会自动更新链接。
+### 3.3 Card-Writing Actions
 
-## 4. 知识卡三型模板
+- Announce the card name before writing; give the link after writing. The user always knows what was written and where it landed.
+- The card header's frontmatter carries `domain`, `tags`, `source`. `source` marks the pointer to the learning event. For process details, look in process memory.
+- Bidirectional links are written as `[[card name]]`. Relations go in the `## 关联` section at the end of the card: `- [[target card name]] (relation phrase)`. The relation phrase states why they are related. If A links to B, B must link back to A.
+- Names and mnemonics coined by the user are used verbatim as card names and bidirectional-link targets. Do not rewrite them, do not invent other labels.
+- Verify links after adding or renaming: scan the whole base for `[[...]]` and check one by one that the target file exists. Renaming outside Obsidian does not update links automatically.
 
-三种卡型各有固定结构。模板文件放 vault 的模板目录（如 `模板/`）。Obsidian 的模板插件指向它。
+## 4. Three Card Templates
 
-- **锚题型（题→解→醒）**：一题一卡。三段：题干、解法、醒悟（易错点与关键一步）。适合有代表性的题目。
-- **工具卡型（触发·钩子·钥匙）**：一件工具的使用卡。三段：触发（什么场景想起它）、钩子（从哪个特征认出它）、钥匙（怎么用）。适合方法、套路、口诀。
-- **速通型（总纲→级N）**：体系卡。总纲一屏。逐级展开到第 N 级。适合章节收官、体系图。
+The three card types each have a fixed structure. Template files live in the vault's template directory (e.g. `模板/`). Obsidian's Templates plugin points at it.
 
-设计理由：卡型固定，写卡不必每次发明结构。读卡按型扫读。图谱上的节点形态一致，比较与复用都省力。
+- **Anchor-question type (problem → solution → insight)**: one card per problem. Three sections: problem statement, solution, insight (common errors and the key step). Suited to representative problems.
+- **Tool-card type (trigger · hook · key)**: a usage card for one tool. Three sections: trigger (which situation brings it to mind), hook (which feature identifies it), key (how to use it). Suited to methods, routines and mnemonics.
+- **Quick-pass type (outline → level N)**: a system card. The outline fits on one screen. Expands level by level down to level N. Suited to chapter closures and system diagrams.
 
-## 5. 过程记忆的写入门控
+Design rationale: with fixed card types, writing a card does not require inventing a structure each time. Reading follows the type. Node shapes on the graph are consistent, which makes comparison and reuse easier.
 
-过程记忆不加门控就会堆满噪音。四道闸控制写入。
-总原则：低频低噪，每次写入都值得开高预算。
+## 5. The Write Gate for Process Memory
 
-### 5.1 闸一：auto_retain 默认关
+Without a gate, process memory fills up with noise. Four gates control writes.
+General principle: low frequency, low noise; every write is worth a high budget.
 
-- 在 `hindsight/config.json` 里把 `auto_retain` 设为 `false`。关掉每轮自动写。
-- 只在两种时机显式调用 retain：
-  1. 一段复杂任务收尾。agent 识别到阶段完成，记结果、拍板、坑、指针。
-  2. 用户明确要求记录。
-- 理由：自动写入是噪声主源。对话里大部分内容不值得进长期记忆。低频写入配高预算（`budget: high`、`recall_max_tokens` 调高），每次写都过得了门控。
+### 5.1 Gate One: auto_retain Off by Default
 
-### 5.2 闸二：agent 生成的过程性输出禁入记忆
+- Set `auto_retain` to `false` in `hindsight/config.json`. This turns off per-turn automatic writes.
+- Explicitly call retain in two situations only:
+  1. Wrapping up a stretch of complex work. The agent recognizes a stage is complete and records result, decisions, pitfalls, pointers.
+  2. The user explicitly asks for something to be recorded.
+- Rationale: automatic writing is the main source of noise. Most of a conversation is not worth long-term memory. Low-frequency writes pair with a high budget (`budget: high`, `recall_max_tokens` raised), so every write can pass the gate.
 
-调用 retain 前自查。命中以下特征一律不写：
+### 5.2 Gate Two: Agent-Generated Process Output Is Banned from Memory
 
-- 选项菜单（「下一步二选一：A…B…」）
-- 待选方案罗列（「方案 1/2/3 供你定」）
-- 确认请求（「要不要…？」「请确认…」）
-- 进度汇报模板、交付摘要的格式性文字
-- 等待回复的状态句（「在跑，结果回来汇报」）
+Self-check before calling retain. If any of the following traits is hit, never write:
 
-例外：用户对某个选项的拍板结果本身可以记。菜单本身永远不写。
-理由：这些是 agent 的工作噪音，不是发生过的事。它们进记忆库，检索时把真信号挤掉。
-配套双闸：bank 的 `retain_mission` 引导词从源头过滤，agent 自查闸兜底。双闸都过才写。
+- option menus ("two choices for the next step: A… B…")
+- enumerations of candidate plans ("options 1/2/3 for you to decide")
+- confirmation requests ("shall we…?" "please confirm…")
+- progress-report templates, boilerplate text of delivery summaries
+- waiting-status sentences ("it's running; I'll report when the results come back")
 
-### 5.3 闸三：写入前四问
+Exception: the user's decision on an option may itself be recorded. The menu itself is never written.
+Rationale: these are the agent's work noise, not things that happened. In the memory store they crowd out the real signal at retrieval time.
+Supporting pair of gates: the bank's `retain_mission` guidance prompt filters at the source, and the agent's self-check gate acts as a backstop. Write only when both gates pass.
 
-每次显式 retain 必过四问：
+### 5.3 Gate Three: The Four Questions Before Writing
 
-1. **该不该写。** 这是「发生过什么、定了什么、踩了什么坑」吗？是用户拍板或原话，还是 agent 的推断？推断不写，等确认。
-2. **撞没撞禁项。** 选项菜单、待选方案、确认请求、汇报模板、等待句、知识正文、凭据、寒暄。命中不写。
-3. **写不写得自足。** 一条单独看得懂的事实。对象 + 语境 + 时间锚。用户原话加引号保留。自创命名原样。
-4. **有没有少。** 复杂任务收尾覆盖四样：结果、拍板及效力、坑（现象→根因→修法）、指针（文档路径、知识卡路径、权威条目编号）。只写已发生的陈述句。不写「我准备…」「待你确认…」。
+Every explicit retain must pass the four questions:
 
-任务收尾摘要的推荐写法：
+1. **Should this be written at all?** Is it "what happened, what was decided, what pitfall was hit"? Is it the user's decision or exact words, or the agent's inference? Inferences are not written; wait for confirmation.
+2. **Does it hit a banned item?** Option menus, candidate plans, confirmation requests, report templates, waiting sentences, knowledge text, credentials, pleasantries. If hit, do not write.
+3. **Is it self-contained?** A fact that is understandable on its own. Object + context + time anchor. The user's exact words are kept in quotation marks. Self-coined names are kept verbatim.
+4. **Is anything missing?** A close-out of complex work covers four things: result, decisions and their force, pitfalls (symptom → root cause → fix), pointers (document paths, knowledge card paths, authoritative entry identifiers). Write only declarative sentences about what has already happened. Do not write "I plan to…" or "awaiting your confirmation…".
 
-- 事件：一句话说清做了什么。
-- 结果与拍板：定了什么。生效或失效条件。
-- 坑与教训：现象 → 根因 → 修法。
-- 指针：相关文档、知识卡、代码路径。
+Recommended form for a task close-out summary:
 
-### 5.4 闸四：稳定结论判定
+- Event: one sentence saying what was done.
+- Result and decisions: what was decided. Conditions under which it applies or stops applying.
+- Pitfalls and lessons: symptom → root cause → fix.
+- Pointers: related documents, knowledge cards, code paths.
 
-- **跨时间 ≥2 次独立情境才算稳定结论。** 单次表现只作观察。
-- 独立情境的判定：不同日期 + 不同任务或主题。同一次会话里重复提及不算。
-- 理由：单次表现可能是偶然。一次失误不等于「不擅长」，一次成功不等于「已掌握」。成长判断要有证据。
-- 跨域迁移允许，但类比必须标注为类比。不把一个域的结论伪装成另一个域的事实。
+### 5.4 Gate Four: Stable-Conclusion Test
 
-### 5.5 带时效的决策：decision_scope
+- **Across time, ≥2 independent situations are required for a stable conclusion.** A single occurrence counts only as an observation.
+- How independent situations are judged: different dates + different tasks or topics. Repeated mentions within one session do not count.
+- Rationale: a single occurrence may be chance. One failure does not mean "bad at it"; one success does not mean "mastered". Judgments about growth require evidence.
+- Cross-domain transfer is allowed, but analogies must be labeled as analogies. Do not disguise a conclusion from one domain as a fact in another.
 
-- 带时效标记的决策写入时保留时效与作用域。例如「某阶段内一律不做」。
-- 到期后不得当现行规则引用。检索命中先核时效。过期决策只作历史证据。
+### 5.5 Time-Limited Decisions: decision_scope
+
+- When a time-limited decision is written, keep its validity period and scope. For example, "do not do this at all during this phase".
+- Once expired, it must not be cited as a current rule. Check validity first when retrieval hits it. Expired decisions serve only as historical evidence.
 
 ### 5.6 Learning Event
 
-学习回路的最小记录单位。记三类：
+The smallest recording unit of the learning loop. Records three classes:
 
-1. 新方法被用户确认有效（口诀、套路固化）；
-2. 旧误解被纠正（认知变化）；
-3. 章节、模块完成的里程碑。
+1. a new method confirmed effective by the user (a mnemonic or routine made permanent);
+2. an old misconception corrected (cognitive change);
+3. a milestone where a chapter or module is completed.
 
-记法：retain 一条状态事实，带域标签。知识正文只留知识库的路径指针。
-不做什么：不催进度，不主动提醒复习。节奏由用户自控。
+How to record: retain one state fact, with a domain tag. Knowledge text leaves only a path pointer to the knowledge base.
+What not to do: do not push for progress, do not proactively remind about review. The user controls the rhythm.
 
-## 6. 域标签体系
+## 6. Domain Tag System
 
-- 每次 retain 带 `domain:<值>` 标签。值来自固定枚举。
-- 枚举示例：`study`、`engineering`、`infrastructure`、`research`、`creative`、`personal`。按自己的认知版图增删。预留值可先占位不启用。
-- 域标签的三个用途：
-  - 检索过滤。按域召回，不做无边界全量召回。
-  - 观察作用域。Hindsight 合成长期观察时按域聚合。跨域模式标 cross-domain。
-  - 跨域条目显式标注作用域。防止把一个域的结论误用到另一个域。
-- 枚举要有唯一权威位置。写进治理文档。新增域先进枚举，再写入。
-- 没有消费方的标签体系不要建。只建标签不接检索，等于机制只建了一半。
-- 标签只对新写入生效。存量记忆不补打。历史条目保持历史的样子。
+- Every retain carries a `domain:<value>` tag. The value comes from a fixed enum.
+- Enum examples: `study`, `engineering`, `infrastructure`, `research`, `creative`, `personal`. Add or remove values to fit your own cognitive map. Reserved values can be reserved first without being enabled.
+- Three uses of domain tags:
+  - Retrieval filtering. Recall by domain; no unbounded full-store recall.
+  - Observation scope. Hindsight aggregates long-term observations by domain. Cross-domain patterns are labeled cross-domain.
+  - Cross-domain entries explicitly state their scope. This prevents a conclusion from one domain being misapplied to another domain.
+- The enum must have one authoritative location, written into the governance document. New domains enter the enum first, then are written.
+- Do not build a tag system with no consumer. Building tags without wiring retrieval means the mechanism is only half built.
+- Tags apply only to new writes. Existing memories are not back-filled. Historical entries keep their historical form.
 
-## 7. 认知演化轨迹
+## 7. Cognitive Evolution Trail
 
-**错误认知保留为历史，后来被纠正——这是系统最有价值的数据。**
+**A wrong understanding kept as history and later corrected is the most valuable data in the system.**
 
-- 认知不可抹除。认知变化写成演化轨迹：过去认为 A → 后来发现 A 有问题 → 现在理解 B。
-- 不删旧写新。旧结论可以降权、标注、归档。不物理删除。
-- 与旧观察冲突时，新观察显式标注取代关系。不静默删除。
-- 禁止用 `PATCH text` 改记忆文本。那会触发重新嵌入并丢弃派生数据。要表达新事实，另起一条 retain。
-- 记忆文本会被 retain 管线改写成事实句。用户原话保留在文档层 `original_text`。任何「原话保护」的设计不要依赖记忆文本字段。
-- 设计理由：演化轨迹回答「你是怎么想通的」。只留最终结论的系统看不出理解的进步，也防不住同一个错误认知卷土重来。
+- Cognition is not erasable. Cognitive change is written as an evolution trail: formerly believed A → later found A had a problem → now understands B.
+- Do not delete the old and write the new. Old conclusions may be down-weighted, annotated, archived. No physical deletion.
+- When a new observation conflicts with an old one, the new observation explicitly marks the supersession relation. No silent deletion.
+- Using `PATCH text` to edit memory text is forbidden. It triggers re-embedding and discards derived data. To express a new fact, issue a separate retain.
+- Memory text is rewritten into declarative fact sentences by the retain pipeline. The user's exact words are kept at the document layer in `original_text`. Any design for protecting original wording must not rely on the memory text field.
+- Design rationale: the evolution trail answers "how did you come to understand this". A system that keeps only final conclusions cannot show progress in understanding, and cannot stop the same wrong understanding from making a comeback.
 
-## 8. 记忆不是事实真相
+## 8. Memory Is Not Ground Truth
 
-记忆记录发生过的事。记忆不裁决事实的真伪。
+Memory records what happened. Memory does not adjudicate whether facts are true.
 
-- 引用记忆时标注记忆时间。
-- 带时效的决策过期后只作历史证据。
-- 当前上下文优先于历史记忆。用户的当前明确陈述压过历史记忆。
-- 冲突记忆不修改。如实并列冲突，说明差异。不强行给确定结论。
-- 推断必须标为推断。不把推断伪装成记忆。有限证据不升级为稳定结论。
-- 找不到就说找不到。不编造。
-- 凭据（密码、API Key、Token）不进记忆。检索到的敏感信息不主动传播。
-- 类比必须标注为类比。不把类比伪装成事实。
+- When citing a memory, state its time.
+- A time-limited decision, once expired, serves only as historical evidence.
+- Current context takes precedence over historical memory. The user's current explicit statement overrides historical memory.
+- Conflicting memories are not modified. Present the conflict faithfully side by side and explain the difference. Do not force a definite conclusion.
+- Inferences must be labeled as inferences. Do not disguise inference as memory. Limited evidence is not promoted to a stable conclusion.
+- If you cannot find it, say you cannot find it. Do not fabricate.
+- Credentials (passwords, API keys, tokens) do not enter memory. Sensitive information retrieved is not proactively propagated.
+- Analogies must be labeled as analogies. Do not disguise an analogy as a fact.
 
-读取侧的两个习惯：
+Two reading-side habits:
 
-- 查询聚焦。带对象、带时间范围。反例：「召回关于用户的一切」。正例：「某项目之前定下的架构决策」。
-- 最小充分上下文。只取补当前任务所需的历史。不倾泻无关记忆。
+- Focused queries. Carry an object and a time range. Counter-example: "recall everything about the user". Good example: "the architecture decision made earlier for project X".
+- Minimal sufficient context. Take only the history needed to supplement the current task. Do not dump unrelated memories.
 
-## 9. 复盘、联想与召回质量
+## 9. Review, Association and Recall Quality
 
-### 9.1 可视化复盘与联想
+### 9.1 Visual Review and Association
 
-知识库与图谱不只是存的地方，是**复盘与联想的界面**：
+The knowledge base and graph are not just a place to store things; they are **an interface for review and association**:
 
-- **复盘入口是速通卡**。总纲一屏看整个体系，逐级展开定位到具体卡。过一章十分钟。
-- **联想界面是自带关系图**（Ctrl+G）。双链成对回链，顺链走就是联想路径：从一个概念摸到它的前置、组成、应用。
-- **当下复盘**：写卡后给链接，当场回看这张卡落在哪、连着谁。
-- **阶段复盘**：定期盘点大活——验链、找孤儿卡、追踪未收口的线索。孤儿节点和断链就是认知缺口的可视化。
-- 图谱把"以为懂了"摊开在眼前。节点孤零零、链断了，缺口显形。
+- **The review entry point is the quick-pass card.** One screen for the outline of the whole system, expanding level by level down to a specific card. Reviewing a chapter takes ten minutes.
+- **The association interface is the built-in relationship graph** (Ctrl+G). Bidirectional links are paired back-links; following links is the path of association: from one concept you reach its prerequisites, its parts, its applications.
+- **Immediate review**: give the link after writing a card, and look right then at where the card sits and what it connects to.
+- **Periodic review**: regularly take stock of big work — verify links, find orphan cards, track loose ends not yet closed. Orphan nodes and broken links make cognitive gaps visible.
+- The graph lays "thought I understood it" out in front of you. A lonely node or a broken link makes the gap visible.
 
-### 9.2 召回质量是双刃
+### 9.2 Recall Quality Is Double-Edged
 
-记忆模块的价值兑现在召回命中率上。两侧都要管：
+The value of a memory module is cashed out in its recall hit rate. Both sides must be managed:
 
-- **写入侧防噪声**：四道门控（§5）+ 保守写入。垃圾不进库，召回才不被挤。**误存一条垃圾的代价是它在未来每一次检索里都来捣乱。**
-- **检索侧保命中**：查询聚焦（带对象、带时间范围）；按域过滤；最小充分上下文；找具体历史用 recall，找长期模式用 reflect。
-- 两侧缺一不可。只管写入不管检索 = 宝藏埋了找不到，模块白装；只管检索不管写入 = 召回垃圾起副作用，越用越烦。写入纪律决定上限，检索姿势决定达成率。
+- **Write side, prevent noise**: four gates (§5) + conservative writing. Only if junk stays out can recall avoid being crowded. **The cost of storing one piece of junk by mistake is that it gets in the way of every future retrieval.**
+- **Retrieval side, keep hits**: focused queries (with object and time range); filter by domain; minimal sufficient context; use recall for specific history and reflect for long-term patterns.
+- Neither side can be skipped. Writing without retrieval = treasure buried and unfindable, the module installed for nothing; retrieval without writing = recalling junk with side effects, more annoying with use. Write discipline sets the ceiling; retrieval posture sets the hit rate.
 
-## 10. 相关文档
+## 10. Related Documents
 
-- `docs/02-architecture.md`：双存储在顶层结构里的位置。
-- `docs/07-setup.md`：Hindsight 与 Obsidian 的实际配置。
-- `docs/06-governance.md`：规则分层、变更留痕。
+- `docs/02-architecture.md`: where the dual store sits in the top-level structure.
+- `docs/07-setup.md`: actual configuration of Hindsight and Obsidian.
+- `docs/06-governance.md`: rule layering, change traceability.

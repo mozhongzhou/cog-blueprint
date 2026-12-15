@@ -1,0 +1,14 @@
+{
+  "_comment": "hindsight/config.json 模板。复制到 <profile>/hindsight/config.json，替换占位符。字段说明见 docs/07-setup.md 步骤 6。",
+  "mode": "local_external",
+  "api_url": "http://localhost:8888",
+  "bank_id": "<bank-name>",
+  "budget": "high",
+  "memory_mode": "hybrid",
+  "auto_retain": false,
+  "auto_recall": true,
+  "recall_types": "observation",
+  "recall_max_tokens": 4096,
+  "observation_scopes": "shared",
+  "timeout": 120
+}

@@ -1,104 +1,106 @@
-# 在其他 agent 框架上用这套方法
+# Using This Method on Other Agent Frameworks
 
-> 读完这篇，你不用 Hermes 也能落地：机制照搬，四插槽按契约换实现。
-> 说明：本文是映射指南，不是一键移植。Claude Code 部分的目录与配置基于其公开文档写成，未全部实测；其他框架按同形状推演。有差异以你的框架文档为准，欢迎 PR 修正。
+English | [中文](zh/09-portability.md)
 
-## 一、哪些换，哪些不换
+> After reading this, you can land it without Hermes: copy the mechanisms as they are, swap the implementations of the four slots per their contracts.
+> Note: this document is a mapping guide, not a one-click port. The Claude Code directory layout and configuration are written from its public documentation and were not all tested; other frameworks are inferred by the same shape. Where they differ, your framework's documentation governs; PRs correcting this are welcome.
 
-不换的（机制层）：
+## 1. What changes and what does not
 
-- 判别一句话：结论进知识库，过程进过程记忆。
-- 写入门控：低频写入，写入前四问。
-- 稳定结论判定：跨时间 ≥2 次独立情境。
-- 单份原则：一条规则只活在一处。
-- 大活立契约、验收看证据句柄、拍板进决策日志。
+What does not change (mechanism layer):
 
-要换的（插槽层）：
+- The one-sentence discriminator: conclusions go in the knowledge base, processes go in process memory.
+- Write gate: low-frequency writes, four questions before writing.
+- Stable conclusion criterion: ≥2 independent contexts across time.
+- Single-source rule: a rule lives in only one place.
+- Large jobs get a contract, acceptance looks at evidence handles, decisions go in the decision log.
 
-- 知识层渲染器（现役 Obsidian）
-- 记忆层后端（现役 Hindsight）
-- 执行层运行时（现役 Hermes Agent）
-- 感知层搜索与抓取
+What changes (slot layer):
 
-换件标准是 `docs/00-core-ideas.md` §三 的契约：满足契约才上岗。
+- Knowledge layer renderer (current implementation: Obsidian)
+- Memory layer backend (current implementation: Hindsight)
+- Execution layer runtime (current implementation: Hermes Agent)
+- Perception layer search and fetching
 
-## 二、四插槽对照
+The swap criterion is the contract in `docs/00-core-ideas.md` §3: it takes the job only if it satisfies the contract.
 
-### 2.1 知识层
+## 2. Four-slot comparison
 
-契约不变：markdown 纯文本、一卡一条结论、双链显式引用、可检索、可渲染关系图。
+### 2.1 Knowledge layer
 
-- 继续用 Obsidian 即可，换执行层不影响它。
-- 不用 Obsidian：git 仓库加任意 markdown 编辑器，双链语法可退化成相对路径链接；关系图用脚本或静态站点插件生成。
+Contract unchanged: markdown plain text, one card one conclusion, explicit wikilinks, searchable, can render a relationship graph.
 
-### 2.2 记忆层
+- Keeping Obsidian works; swapping the execution layer does not affect it.
+- Without Obsidian: a git repo plus any markdown editor; wikilink syntax can degrade to relative-path links; generate the relationship graph with a script or a static site plugin.
 
-可换的候选：MCP 记忆服务、向量库加脚本、结构化日志加检索脚本。
+### 2.2 Memory layer
 
-契约五条一条都不能少（`docs/00-core-ideas.md` §3.2）：
+Candidates for a swap: an MCP memory service, a vector store plus scripts, structured logs plus a retrieval script.
 
-1. 写入接口（retain 语义）。
-2. 检索接口（recall 语义）。
-3. 综合接口（reflect 语义）。
-4. 可挂写入引导词。
-5. 可全量导出。
+All five contract items are required, not one can be missing (`docs/00-core-ideas.md` §3.2):
 
-没有综合接口时，在 skill 里用多次检索的结果人工归纳，并把归纳标为推断。写入引导词最容易被丢；迁移时先导它。
+1. Write interface (retain semantics).
+2. Retrieval interface (recall semantics).
+3. Synthesis interface (reflect semantics).
+4. Can attach a write guiding prompt.
+5. Can export everything.
 
-### 2.3 执行层
+Without a synthesis interface, use a skill to manually summarize the results of multiple retrievals, and mark the summary as inference. The write guiding prompt is the most easily dropped; export it first when migrating.
 
-先找等价件：
+### 2.3 Execution layer
 
-| 插槽能力 | Hermes 里的样子 | 通用找法 |
+Find equivalents first:
+
+| Slot capability | How it looks in Hermes | How to find it generally |
 |---|---|---|
-| 身份与规则常驻 | profile 根的 `SOUL.md` | 项目根的指令文件，如 `CLAUDE.md`、rules 目录 |
-| 稳定方法按需加载 | `skills/` 与 `skill_view` | skills 目录、命令目录、prompt 模板目录 |
-| 子代理派工 | `delegate_task` | 子代理/多代理机制，如 `.claude/agents/` |
-| 外部工具接入 | MCP 配置 | MCP 配置或 CLI 工具 |
-| 机械检查 | hooks、脚本、CI | hooks、CI、pre-commit |
+| Identity and rules always resident | `SOUL.md` in the profile root | Instruction files in the project root, such as `CLAUDE.md`, a rules directory |
+| Stable methods loaded on demand | `skills/` and `skill_view` | A skills directory, commands directory, prompt template directory |
+| Subagent dispatch | `delegate_task` | Subagent/multi-agent mechanisms, such as `.claude/agents/` |
+| External tool access | MCP configuration | MCP configuration or CLI tools |
+| Mechanical checks | hooks, scripts, CI | hooks, CI, pre-commit |
 
-Claude Code 的参考形状（示例，非逐字配置）：
+Claude Code reference shape (example, not verbatim config):
 
-- 规则与指针放 `CLAUDE.md`：相当于 SOUL 的瘦身版 + 文档索引。SOUL 正文可以单列一份文件，在 `CLAUDE.md` 里写指针。
-- 纪律 skill 放 `.claude/skills/`（或改写成 `.claude/commands/` 下的命令）。四个起步 skill 的正文可以直接搬。
-- 子代理放 `.claude/agents/`。
-- 外部服务走 MCP（`.mcp.json`）。
-- 机械约束放 hooks（`.claude/settings.json`）：例如提交前跑 `scripts/privacy_scan.py`。
+- Rules and pointers go in `CLAUDE.md`: roughly a slimmed-down SOUL plus a document index. The SOUL body can be a file of its own, with a pointer in `CLAUDE.md`.
+- Discipline skills go in `.claude/skills/` (or rewrite them as commands under `.claude/commands/`). The bodies of the four starter skills can be moved over directly.
+- Subagents go in `.claude/agents/`.
+- External services go through MCP (`.mcp.json`).
+- Mechanical constraints go in hooks (`.claude/settings.json`): for example, run `scripts/privacy_scan.py` before commit.
 
-### 2.4 感知层
+### 2.4 Perception layer
 
-内置搜索或 MCP 抓取都能用。唯一纪律不变：抓来的资料先当当前任务上下文，不自动进长期存储。
+Either built-in search or MCP fetching works. The only discipline that stays: fetched material is treated as current-task context first and does not automatically enter long-term storage.
 
-## 三、纪律逐条翻译
+## 3. Discipline translated item by item
 
-1. **关掉自动写入。** 你的框架里凡是"每轮自动存"的开关，默认关。没有这个功能更简单：只在任务收尾或你点名时写。
-2. **写入前四问。** 把 `docs/03-memory-model.md` §5.3 的四问抄进你的记忆写入 skill 或命令。
-3. **结论过程分流。** 结论写进 markdown 知识卡；过程写进记忆后端。两边互不搬正文。
-4. **决策日志。** 自建一个单文件（如 `docs/decisions.md`），只追加。模板用 `templates/decision-log.template.md`。
-5. **Task Contract。** 长任务开工先写 `templates/task-contract.template.md`。收尾给三声明：做了什么、没做什么、风险欠账。
-6. **验收看证据。** 子代理报单必须带句柄：命令输出、路径、计数。没有句柄的"完成"不算完成。
-7. **单份原则。** 规则只写一处；其他文件写指针。
+1. **Turn off auto-writing.** Any "auto-save every turn" switch in your framework is off by default. If the feature does not exist, that is simpler: write only at task wrap-up or when you name it.
+2. **Four questions before writing.** Copy the four questions from `docs/03-memory-model.md` §5.3 into your memory-write skill or command.
+3. **Split conclusions and processes.** Conclusions go into markdown knowledge cards; processes go into the memory backend. Neither copies the other's body text.
+4. **Decision log.** Make your own single file (e.g. `docs/decisions.md`), append-only. Use `templates/decision-log.template.md` as the template.
+5. **Task Contract.** Before a long task starts, write `templates/task-contract.template.md`. At wrap-up give three declarations: what was done, what was not done, risk debt.
+6. **Acceptance looks at evidence.** A subagent report must carry handles: command output, path, count. A "done" without a handle is not done.
+7. **Single-source rule.** Write a rule in one place; other files carry pointers.
 
-## 四、硬约束的边界（诚实说明）
+## 4. Boundaries of hard constraints (honest statement)
 
-本仓库大部分纪律是文档与提示词，靠模型每次自觉遵守。模型走神一次，记忆就可能进一条垃圾。能机械化的部分别靠自觉：
+Most of this repo's discipline lives in documents and prompts, relying on the model to comply each time out of its own accord. One lapse by the model and a piece of garbage can enter memory. Whatever can be mechanized should not rely on self-discipline:
 
-- **仓库门禁**：本仓库自带 CI（`.github/workflows/checks.yml`），每次 push 与 PR 跑隐私扫描和结构检查。
-- **发布前检查**：对外分享配置或文档前跑 `python scripts/privacy_scan.py . --wordlist <你的词表>`。
-- **框架钩子**：框架支持 hooks 或 pre-commit 时，把上面的检查接成机械动作。
-- **记忆写入校验**：记忆后端支持写入前回调时，把四问做成服务端校验。
-- **事后审计**：定期抽查最近写入的记忆，逐条对照四问。发现噪声当场标废弃并记原因。
+- **Repository gates**: this repo ships CI (`.github/workflows/checks.yml`), running the privacy scan and structural checks on every push and PR.
+- **Pre-share check**: before sharing config or documents externally, run `python scripts/privacy_scan.py . --wordlist <your wordlist>`.
+- **Framework hooks**: when the framework supports hooks or pre-commit, wire the above checks in as mechanical actions.
+- **Memory write validation**: when the memory backend supports a pre-write callback, implement the four questions as server-side validation.
+- **After-the-fact audit**: periodically spot-check recently written memories, one by one against the four questions. When noise is found, mark it deprecated on the spot and record the reason.
 
-## 五、迁移怎么算完成
+## 5. When migration counts as complete
 
-拿 `docs/08-replication.md` 十条逐条过。只替换命令与工具名，判据含义不变：
+Go through the ten items in `docs/08-replication.md` one by one. Replace only the commands and tool names; the meaning of the criteria does not change:
 
-- "过程记忆在跑"改成你的后端探活命令。
-- "auto_retain 是 false"改成"没有自动写入，或自动写入已关闭"。
-- 其余八条照旧。
+- "Process memory is running" becomes your backend's liveness command.
+- "auto_retain is false" becomes "there is no auto-writing, or auto-writing is turned off".
+- The other eight items stay as they are.
 
-全部通过才算迁移完成。没过的写进待办，不硬凑。
+All pass for migration to count as complete. Anything that fails goes on the to-do list; do not force it.
 
-## 六、现役栈的版本锚
+## 6. Version anchor of the current stack
 
-Hermes 栈的操作细节锚定版本见 `docs/07-setup.md` 的「组件版本锚」一节。换栈后，把那一节换成你的栈的版本，其余文档不用动。
+Operational details of the Hermes stack are anchored to versions in the "Component version anchors" section of `docs/07-setup.md`. After swapping stacks, replace that section with your stack's versions; the other documents need no change.

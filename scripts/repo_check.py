@@ -41,7 +41,8 @@ def main():
     def fail(msg):
         failures.append(msg)
 
-    for rel in ("README.md", "AGENT.md", "LICENSE", "CONTRIBUTING.md"):
+    for rel in ("README.md", "README.zh.md", "AGENT.md", "AGENT.zh.md",
+                "CONTRIBUTING.md", "CONTRIBUTING.zh.md", "LICENSE"):
         if not os.path.exists(os.path.join(root, rel)):
             fail(f"缺少关键文件：{rel}")
 
@@ -51,8 +52,12 @@ def main():
     ) if os.path.isdir(docs_dir) else []
     for i in range(0, 11):
         prefix = f"{i:02d}-"
-        if not any(d.startswith(prefix) for d in docs):
+        matches = [d for d in docs if d.startswith(prefix)]
+        if not matches:
             fail(f"docs/ 缺少 {prefix}*.md")
+        for d in matches:
+            if not os.path.exists(os.path.join(docs_dir, "zh", d)):
+                fail(f"缺少中文版：docs/zh/{d}")
 
     md_files, json_files = [], []
     for base, dirs, files in os.walk(root):
@@ -109,10 +114,27 @@ def main():
                     fail(f"skill frontmatter 缺 name/description：{os.path.relpath(p, root)}")
                 elif "Use when" not in meta.get("description", ""):
                     fail(f"skill description 未用 'Use when' 句式：{os.path.relpath(p, root)}")
+                if not os.path.exists(os.path.join(base, "SKILL.zh.md")):
+                    fail(f"缺少中文版：{os.path.relpath(os.path.join(base, 'SKILL.zh.md'), root)}")
         if skill_count == 0:
             fail("skills/ 下没有 SKILL.md")
     else:
         fail("缺少 skills/ 目录")
+
+    tpl_dir = os.path.join(root, "templates")
+    if os.path.isdir(tpl_dir):
+        for fn in sorted(os.listdir(tpl_dir)):
+            if fn.endswith(".md") and not os.path.exists(os.path.join(tpl_dir, "zh", fn)):
+                fail(f"缺少中文版：templates/zh/{fn}")
+        cfg_dir = os.path.join(tpl_dir, "config")
+        if os.path.isdir(cfg_dir):
+            for fn in sorted(os.listdir(cfg_dir)):
+                if os.path.isfile(os.path.join(cfg_dir, fn)) and not os.path.exists(os.path.join(cfg_dir, "zh", fn)):
+                    fail(f"缺少中文版：templates/config/zh/{fn}")
+
+    for ex in ("real-cog", "zhibi"):
+        if not os.path.exists(os.path.join(root, "examples", ex, "README.zh.md")):
+            fail(f"缺少中文版：examples/{ex}/README.zh.md")
 
     for p in json_files:
         try:

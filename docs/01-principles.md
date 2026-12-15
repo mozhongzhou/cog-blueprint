@@ -1,105 +1,107 @@
-# 01 · 架构红线不变量
+# 01 · Architecture Red-Line Invariants
 
-> 读者：想给自己的 AI agent 搭长期认知体系的个人用户。
-> 地位：这十一条是整个系统的宪法层。实现可以换，不变量不能违反。
-> 配套：结构与组件见 [02-architecture.md](02-architecture.md)。
+English | [中文](zh/01-principles.md)
 
-## 这些不变量从哪来
+> Audience: individual users who want to build a long-term cognitive system for their own AI agent.
+> Role: these eleven are the constitutional layer of the whole system. Implementations may change; the invariants may not be violated.
+> Companion: for structure and components see [02-architecture.md](02-architecture.md).
 
-- 这十一条来自实践沉淀，不是先验设计。它们不是某天画出来的完美架构图，而是长期真实运行中反复踩坑后总结的底线。
-- 每条背后都有具体的坏味道：知识复制后两份不一致、文档漂移后没人知道真相、单次表现被当成稳定结论。
-- 条目分两批定型。前十条在使用中逐步收敛成文。第十一条（文档与实际一致）后补，因为文档漂移后来成为最大的实际隐患。
-- 升格路径固定：教训 → 约定 → 不变量。同一条教训出现第二次就写成约定；约定还被违反，就升格为不变量。
-- 用法：搭自己的系统时，把这十一条当验收清单。每条给四段：名字、含义、为什么、违反后果。
-- 修改纪律：改不变量等于改宪法。先写提案，说明改什么、为什么、影响面、验收标准。审查通过后记录在案。不随手改。
-- 改写说明：本文从一套在用系统的内部设计文档提炼。实例数据（路径、计数、专名）一律换成占位符或省略。机制与设计理由保留。
+## Where These Invariants Come From
 
-## 十一条不变量
+- These eleven come from accumulated practice, not from a priori design. They are not a perfect architecture diagram drawn on some day, but baseline rules distilled after repeatedly hitting pitfalls in long-term real operation.
+- Behind each one is a concrete bad smell: knowledge copied into two copies that then disagree, documentation drift after which nobody knows the truth, a single performance taken as a stable conclusion.
+- The entries were finalized in two batches. The first ten converged into written form gradually through use. The eleventh (doc-reality alignment) was added later, because documentation drift later became the biggest real hazard.
+- The promotion path is fixed: lesson → convention → invariant. When the same lesson appears a second time, write it down as a convention; if the convention is still violated, promote it to an invariant.
+- How to use: when building your own system, treat these eleven as an acceptance checklist. Each entry gives four parts: name, meaning, why, consequence of violation.
+- Amendment discipline: changing an invariant is changing the constitution. First write a proposal stating what changes, why, the impact surface, and the acceptance criteria. Once reviewed and approved, record it on file. Do not change them casually.
+- Note on rewriting: this document is distilled from the internal design documents of a system in use. Instance data (paths, counts, proper names) has all been replaced with placeholders or omitted. Mechanisms and design rationale are preserved.
 
-### 01 认知连续性（Cognitive Continuity）
+## The Eleven Invariants
 
-**含义**：用户的长期认知经历必须连续，跨领域、跨会话、跨模型都不断裂。
+### 01 Cognitive Continuity
 
-**为什么**：认知伙伴的全部价值来自积累。用户今天学到的东西、踩的坑、做的决定，明天还要能被调用。换会话、换模型、换工具只是换了载体。认知本身不该重置。旧认知可以被更新，但演化轨迹要保留：旧认知 + 新认知 = 认知演化轨迹，不是旧认知 → 删除 → 新认知。
+**Meaning**: the user's long-term cognitive experience must be continuous, unbroken across domains, across sessions, and across models.
 
-**违反后果**：每次会话从零开始。用户重复交代背景。系统给的建议与用户过往经验脱节。长期使用不产生复利，用户流失。
+**Why**: all the value of a cognitive partner comes from accumulation. What the user learned today, the pitfalls they hit, the decisions they made — all of it must still be callable tomorrow. Changing sessions, models, or tools only changes the carrier. Cognition itself should not reset. Old cognition may be updated, but the evolution trail must be kept: old cognition + new cognition = cognitive evolution trail, not old cognition → delete → new cognition.
 
-### 02 双运行时同一认知主体（Dual Runtime）
+**Consequence of violation**: every session starts from zero. The user has to explain the background again. The system's advice is disconnected from the user's past experience. Long-term use produces no compounding; the user leaves.
 
-**含义**：连续交互与间断执行用两套运行机制，但共用同一个认知主体、同一份长期记忆。
+### 02 Dual Runtime, Same Cognitive Subject
 
-**为什么**：两种节奏的机制差别真实存在。反馈周期、自主时长、产出形态不同，机制必须不同。但认知是同一份。拆成两个主体，就产生两份互相不认识的记忆。Runtime 只是上下文装配策略与执行节奏，不是两个认知主体。
+**Meaning**: continuous interaction and discrete execution use two sets of runtime mechanisms, but share the same cognitive subject and the same long-term memory.
 
-**违反后果**：学习侧积累的经验工作侧用不上。两边对用户的理解分叉。维护两套记忆，成本翻倍且互相污染。
+**Why**: the mechanistic differences between the two rhythms are real. Feedback cycles, autonomy duration, and output forms differ, so the mechanisms must differ. But the cognition is one and the same. Split it into two subjects and you get two memories that do not know each other. A runtime is only a context-assembly strategy and an execution rhythm, not two cognitive subjects.
 
-### 03 知识单份（Unified Knowledge）
+**Consequence of violation**: experience accumulated on the learning side cannot be used on the work side. The two sides' understanding of the user diverges. Maintaining two memories doubles the cost and contaminates both.
 
-**含义**：同一知识实体只有一个权威存储位置，不按 agent 复制，一个规则只活在一处。
+### 03 Unified Knowledge
 
-**为什么**：复制即漂移。两份拷贝一旦分开维护就会不一致。权威位置唯一，才能确定信哪份、改哪份。其他文档只写指针，不复制正文。
+**Meaning**: the same knowledge entity has only one authoritative storage location; it is not copied per agent; one rule lives in only one place.
 
-**违反后果**：两份知识冲突时无从裁决。更新漏一处就产生过时副本。检索结果里混着新旧两版。
+**Why**: copying means drift. Two copies, once maintained separately, will disagree. Only a unique authoritative location makes it possible to know which copy to trust and which to change. Other documents write only pointers, not copies of the body.
 
-### 04 域归属唯一（Domain Ownership）
+**Consequence of violation**: when two copies conflict there is no way to adjudicate. Missing one place in an update produces a stale copy. Retrieval results mix old and new versions.
 
-**含义**：每类资产有唯一的主要存储位置、维护责任和写入出口。
+### 04 Unique Domain Ownership
 
-**为什么**：不同资产的读写模式不同。结论重组织，过程重追加，权威资料只读，方法重复用。混放会互相污染。边界清晰，写入时才知道落哪里，检索时才知道去哪找。
+**Meaning**: each type of asset has a single primary storage location, maintenance responsibility, and write exit.
 
-**违反后果**：资产落错库。结论库里混进抄来的资料，图谱被污染。写入出口一多就互相覆盖，责任不清。
+**Why**: different assets have different read/write patterns. Conclusions favor reorganization, process favors appending, authoritative material is read-only, methods are reused. Mixing them contaminates each other. With clear boundaries, you know where to write when writing and where to look when retrieving.
 
-### 05 按需激活（Selective Activation）
+**Consequence of violation**: assets land in the wrong store. Copied material gets mixed into the conclusion store, and the graph is polluted. Many write exits overwrite each other and responsibility becomes unclear.
 
-**含义**：知识可以无限扩展，但进入上下文的信息必须有限、相关，只装当前任务真正需要的。
+### 05 Selective Activation
 
-**为什么**：上下文窗口有限，注意力会被无关信息稀释。知识在库里全量存在，进上下文时按需取。skill 同理，按需加载（渐进披露），不一次铺开。
+**Meaning**: knowledge may expand without limit, but the information entering the context must be finite and relevant, loaded with only what the current task truly needs.
 
-**违反后果**：上下文被无关知识淹没，回答质量下降。token 成本失控。系统显得知道很多但答不准。
+**Why**: the context window is finite, and attention is diluted by irrelevant information. Knowledge exists in full in the store; it is fetched on demand when entering the context. The same goes for skills: loaded on demand (progressive disclosure), not spread out all at once.
 
-### 06 类比必须标注（Cross-Domain Transfer）
+**Consequence of violation**: the context is flooded with irrelevant knowledge and answer quality drops. Token costs run out of control. The system seems to know a lot but answers inaccurately.
 
-**含义**：允许有依据的跨域经验迁移，但类比必须标注为类比，不得伪装成事实。
+### 06 Label Analogies
 
-**为什么**：跨域迁移是学习的重要来源，有依据的类比能加速理解。但类比是启发，不是证据。标注出来，用户才能自己判断迁移的边界。验证与推断要分离。
+**Meaning**: evidence-backed cross-domain transfer of experience is allowed, but an analogy must be labeled as an analogy and must not be disguised as fact.
 
-**违反后果**：用户把类比当事实引用。错误被当成知识传播，固化进知识库。信任崩塌。
+**Why**: cross-domain transfer is an important source of learning, and a grounded analogy can speed up understanding. But an analogy is a heuristic, not evidence. Label it, and the user can judge the boundary of the transfer for themselves. Verification and inference must be kept separate.
 
-### 07 证据驱动（Evidence-Based Evolution）
+**Consequence of violation**: the user cites an analogy as fact. Errors spread as knowledge and harden into the knowledge base. Trust collapses.
 
-**含义**：成长判断、知识关系、方法更新必须有证据，单次表现不构成稳定结论。
+### 07 Evidence-Driven Evolution
 
-**为什么**：单次表现噪声大。一条经验至少出现在两次独立情境里，才算稳定结论。记忆保存的是系统认为值得长期保留的信息，不是绝对正确的世界知识。错误认知可以被记录、后被纠正，这条演化轨迹本身就是宝贵数据。带时效的决策到期后不当现行规则引用。
+**Meaning**: judgments about growth, knowledge relationships, and method updates must be evidence-based; a single performance does not constitute a stable conclusion.
 
-**违反后果**：系统用一次表现给用户贴标签。方法论被偶然的成功或失败带偏。记忆库变成偏见库。
+**Why**: a single performance is noisy. Only when a lesson has appeared in at least two independent situations does it count as a stable conclusion. Memory stores what the system believes is worth keeping long-term, not absolutely correct world knowledge. An incorrect cognition can be recorded and later corrected; that evolution trail is itself valuable data. Decisions with a time limit are not cited as current rules once they expire.
 
-### 08 用户自主（Human Agency）
+**Consequence of violation**: the system labels the user based on one performance. Methodology is pulled off course by an accidental success or failure. The memory store becomes a store of biases.
 
-**含义**：帮助用户成长与创造，但不替用户定义成长方向，判断是假设不是标签。
+### 08 Human Agency
 
-**为什么**：认知伙伴是工具和伙伴，不是决策者。可以主动识别认知缺口、提出扩展建议、引导思考。不可以替用户做决定、强制采纳建议、在用户未确认时改变重要状态。用户的明确陈述优先于历史记忆。动作分级：搜索、阅读、分析、草稿、本地测试可自主执行；改项目文件限在工作区并记变更摘要；发布、公开、删除重要数据、大额花费必须用户显式授权。
+**Meaning**: help the user grow and create, but do not define the growth direction for them; a judgment is a hypothesis, not a label.
 
-**违反后果**：系统越俎代庖，用户失去掌控感。错误决策的责任归属混乱。用户不再信任系统建议。
+**Why**: a cognitive partner is a tool and a partner, not a decision-maker. It may proactively identify cognitive gaps, propose expansion, and guide thinking. It may not decide for the user, force adoption of a suggestion, or change an important state without the user's confirmation. The user's explicit statement takes precedence over historical memory. Action tiers: search, reading, analysis, drafts, and local tests may be executed autonomously; modifying project files is limited to the workspace and requires a change summary; publishing, making public, deleting important data, and large expenditures require explicit user authorization.
 
-### 09 渐进扩展（Progressive Capability）
+**Consequence of violation**: the system oversteps and the user loses the sense of control. Responsibility for wrong decisions becomes murky. The user stops trusting the system's suggestions.
 
-**含义**：专业能力可逐步扩展、不要求一次到位，拆分依据来自真实瓶颈而不是预先画图。
+### 09 Progressive Capability
 
-**为什么**：预先拆分的专业模块大多用不上。真实瓶颈出现时才知道哪里该拆。不为架构完整性增加基础设施，不因 skill 数量拆分 agent。复杂度要跟在价值后面。
+**Meaning**: specialized capability may be extended step by step and need not arrive all at once; the basis for splitting comes from real bottlenecks, not from a diagram drawn in advance.
 
-**违反后果**：搭出一堆没人用的子系统。复杂度先于价值增长。维护成本拖垮主体。
+**Why**: specialized modules split in advance mostly go unused. Only when a real bottleneck appears do you know where to split. Do not add infrastructure for architectural completeness; do not split agents because of the number of skills. Complexity must follow value.
 
-### 10 可验证交付（Verifiable Execution）
+**Consequence of violation**: a pile of subsystems nobody uses gets built. Complexity grows ahead of value. Maintenance cost drags down the main body.
 
-**含义**：工作任务必须有清晰的目标、交付物、验收标准，「提交了」不等于「完成了」。
+### 10 Verifiable Execution
 
-**为什么**：间断执行里用户隔很久才审核一次。没有验收标准，用户无法判断完成度。开工前立 Task Contract：目标、范围、禁改清单、验收四要素。收尾给交付摘要三声明：做了啥、没做啥、风险欠账。
+**Meaning**: a work task must have clear goals, deliverables, and acceptance criteria; "submitted" does not equal "done".
 
-**违反后果**：交付物与预期不符。返工。用户不敢再放手长周期任务。
+**Why**: in discrete execution the user reviews only after a long interval. Without acceptance criteria, the user cannot judge completion. Before starting, establish a Task Contract with four elements: goal, scope, do-not-touch list, acceptance. At the end, give a delivery summary with three declarations: what was done, what was not done, risks and debts.
 
-### 11 文档与实际一致（Doc-Reality Alignment）
+**Consequence of violation**: deliverables do not match expectations. Rework. The user no longer dares to hand off long-cycle tasks.
 
-**含义**：改机制前先写文档（文档先行），改完文档、决策日志、登记三处同步并过三问检查单才算完成，文档与实际不一致就是 bug。
+### 11 Doc-Reality Alignment
 
-**为什么**：系统靠文档被未来的会话和维护者理解。文档漂移后，没人知道哪份是真的。文档先行强制先想清楚再动手。三问检查单：文档改了吗？日志和登记记了吗？对齐了吗？
+**Meaning**: write the doc before changing a mechanism (docs first); after the change, the doc, the decision log, and the registry must be synchronized in all three places and pass the three-question checklist before the change counts as complete. A mismatch between doc and reality is a bug.
 
-**违反后果**：文档变成谎言。后续会话按过时文档执行，错误固化。排查问题时分不清是设计如此还是实现走样。
+**Why**: the system is understood by future sessions and maintainers through its docs. Once docs drift, nobody knows which one is true. Docs first forces you to think it through before acting. Three-question checklist: was the doc changed? were the log and registry recorded? are they aligned?
+
+**Consequence of violation**: docs become lies. Later sessions act on outdated docs and the error hardens. When troubleshooting, you cannot tell whether it is designed that way or the implementation has drifted.

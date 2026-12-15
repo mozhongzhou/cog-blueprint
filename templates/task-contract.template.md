@@ -1,97 +1,99 @@
-# Task Contract —— 任务契约（模板）
+# Task Contract (Template)
 
-<!-- 填空：用法。间断执行的大活开工前立约。写完贴进任务目录的 TASK.md 或契约文件。填完删注释。 -->
+English | [中文](zh/task-contract.template.md)
 
-背景机制见 `docs/05-runtime.md`。蜂群派工用 `templates/swarm-brief.template.md`。
+<!-- Fill in: usage. Draw up a contract before starting large work that runs in installments. When done, paste it into TASK.md in the task directory or into a contract file. Delete the comments when you are done. -->
 
-## 一、目标
+Background mechanisms in `docs/05-runtime.md`. For swarm dispatching use `templates/swarm-brief.template.md`.
 
-<!-- 填空：一句话可验收的完成判据。第三方读完能判"做到没有"。不写"做好""优化"这类没边的词。 -->
+## 1. Goal
 
-目标：<一句话完成判据>
+<!-- Fill in: a one-sentence, acceptance-ready completion criterion. A third party can tell after reading it whether it is done. Do not use unbounded words like "done well" or "optimize". -->
 
-## 二、范围
+Goal: <one-sentence completion criterion>
 
-做什么：
+## 2. Scope
 
-- <!-- 填空：逐条列。一条一个可检查的动作。 -->
+What to do:
 
-不做什么：
+- <!-- Fill in: list item by item. One checkable action per item. -->
 
-- <!-- 填空：逐条列。写明"本任务不碰 X"。不写这条，工人会自己扩大范围。 -->
+What not to do:
 
-## 三、禁改清单
+- <!-- Fill in: list item by item. Write "this task does not touch X". Without this line, workers will expand the scope themselves. -->
 
-以下对象本任务一律不改：
+## 3. Do-not-modify list
 
-- FROZEN 文档。身份宪法等零字节不动的对象。
-- 用户原话留档。
-- <!-- 填空：你的高价值资产：知识库正文、长期记忆、登记表……逐条点名到路径。 -->
+The following items are not modified by this task at all:
 
-<!-- 填空：禁改清单每条点名到路径。清单外的路径，工人先停先报。 -->
+- FROZEN documents. Objects that stay fixed to the byte, such as the identity constitution.
+- The user's original wording on file.
+- <!-- Fill in: your high-value assets: knowledge base body text, long-term memory, registries…… name each one down to its path. -->
 
-## 四、交付物清单 + 验收标准
+<!-- Fill in: name each do-not-modify item down to its path. For paths outside the list, workers stop and report first. -->
 
-<!-- 填空：每个交付物一条。验收标准必须可执行。 -->
+## 4. Deliverables list + acceptance criteria
 
-- 交付物：<文件/产出，点名到路径>
-  验收标准：<可执行判据：命令输出 / 计数 / 抽查口径>
-- 交付物：<…>
-  验收标准：<…>
+<!-- Fill in: one entry per deliverable. Acceptance criteria must be executable. -->
 
-## 五、并行拆分
+- Deliverable: <file/output, named down to the path>
+  Acceptance criteria: <executable criteria: command output / count / sampling basis>
+- Deliverable: <…>
+  Acceptance criteria: <…>
 
-形状声明：<分片 / 竞速(race) / 混合>
+## 5. Parallel split
 
-<!-- 填空：三选一。竞速必须派工前声明选型规则：first pass / rank all / best-of。禁事后挑赢家。 -->
-<!-- 填空：独立才并行，有依赖就串行。 -->
+Shape declaration: <shard / race / mixed>
 
-依赖表（depends_on）：
+<!-- Fill in: pick one of the three. A race must declare its selection rule before dispatching: first pass / rank all / best-of. Picking the winner after the fact is forbidden. -->
+<!-- Fill in: parallel only when independent; serial when there are dependencies. -->
 
-- T1 <名称> —— depends_on: []
-- T2 <名称> —— depends_on: []
-- T3 <名称> —— depends_on: [T1]
+Dependency table (depends_on):
 
-波次表：
+- T1 <name> —— depends_on: []
+- T2 <name> —— depends_on: []
+- T3 <name> —— depends_on: [T1]
 
-| 波次 | 任务 | 开工条件 |
+Wave table:
+
+| Wave | Tasks | Start condition |
 |---|---|---|
-| 1 | T1, T2 | 立即 |
-| 2 | T3 | 第 1 波全部收口 |
+| 1 | T1, T2 | immediately |
+| 2 | T3 | wave 1 fully closed out |
 
-每波验证通过，才放下一波。
+Release the next wave only after the current wave passes verification.
 
-## 六、TASK.md 进度账格式
+## 6. TASK.md progress ledger format
 
-每个任务一条进度账，由工人回填。
-主脑不轮询等前置。主脑靠进度账看状态。
+One progress ledger entry per task, filled back by the worker.
+The orchestrator does not poll for prerequisites. The orchestrator reads status from the progress ledger.
 
 ```markdown
-### T<N>: <名称>
+### T<N>: <name>
 
-- depends_on: [<任务 ID 列表>]
+- depends_on: [<task ID list>]
 - status: Not Completed | Completed | Blocked
-- log: <工人回填：干了什么、遇到什么>
-- files: <工人回填：动了哪些文件/产出>
+- log: <worker fills back: what was done, what was hit>
+- files: <worker fills back: which files/outputs were touched>
 ```
 
-- status 三值：Not Completed、Completed、Blocked。
-- log：写事实，不写感受。
-- files：点名到路径。没动文件写"无"。
+- status has three values: Not Completed, Completed, Blocked.
+- log: write facts, not feelings.
+- files: name down to the path. If no files were touched, write "none".
 
-## 七、开工前三声明（检查单）
+## 7. Three declarations before starting (checklist)
 
-- [ ] 完成判据一句话 + 交付物清单
-- [ ] 形状声明（分片 / 竞速 / 混合；竞速带选型规则）
-- [ ] 依赖显式表 depends_on → 波次表
+- [ ] One-sentence completion criterion + deliverables list
+- [ ] Shape declaration (shard / race / mixed; a race carries its selection rule)
+- [ ] Explicit dependency table depends_on → wave table
 
-大活定稿前可派一个审查工人先查四样：缺依赖、顺序错、漏边界、缺验证。通过才开波。
+Before a large job is finalized, you may dispatch a review worker to check four things first: missing dependencies, wrong order, missed boundaries, missing verification. Open the wave only after it passes.
 
-## 八、收工判据
+## 8. Definition of done
 
-- 所有任务条目 status 收口。
-- 每个交付物按验收标准验过，附证据：命令输出、计数、哈希或路径。
-- 交付摘要写三声明：
-  1. 做了什么（带实锤：文件、计数、命令输出）
-  2. 没做什么（范围外与放弃项）
-  3. 风险与欠账（已知问题、待拍板项）
+- Every task entry's status is closed out.
+- Every deliverable has been verified against its acceptance criteria, with evidence attached: command output, count, hash, or path.
+- The delivery summary makes three declarations:
+  1. What was done (with hard proof: files, counts, command output)
+  2. What was not done (out of scope and abandoned items)
+  3. Risks and debts (known issues, items awaiting a decision)

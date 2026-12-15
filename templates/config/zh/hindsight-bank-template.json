@@ -1,0 +1,15 @@
+{
+  "_comment": "Hindsight bank 模板：一次导入即可重建全部 bank 配置。导入前把占位符换成你的实际值；version 必须是字符串。组装与校验细则见 docs/07-setup.md 步骤 2.4。",
+  "version": "1",
+  "bank": {
+    "name": "<bank-name>",
+    "retain_mission": "从对话中提取值得长期保留的事实写入记忆。记：决定与拍板（保留时效与作用域）、偏好口径与自创命名、坑与教训（现象→根因→修法）、里程碑与状态、承诺与待办。不记：agent 的过程性输出（选项菜单、待选方案、确认请求、汇报模板）、知识正文、凭据、一次性寒暄。形式：每条自足，带对象、语境、时间锚；用户原话加引号保留；自创命名原样。",
+    "observations_mission": "只合成长期稳定的模式，不合成一次性事件。与旧观察冲突时显式标注取代关系，不静默覆盖。",
+    "reflect_mission": "区分事实与推断。标注所引记忆的时间。查不到就说查不到，不编造。",
+    "max_observations_per_scope": 300,
+    "default_timezone": "<your-timezone>",
+    "retain_extraction_mode": "concise"
+  },
+  "mental_models": [],
+  "directives": []
+}

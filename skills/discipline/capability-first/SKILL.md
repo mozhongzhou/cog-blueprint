@@ -1,57 +1,59 @@
 ---
 name: capability-first
-description: "Use when 遇到没做过的新任务、可能要造轮子、不确定用什么工具。执行能力首查三步并留痕。"
+description: "Use when facing a new task you have not done before, possibly reinventing the wheel, or unsure which tool to use. Executes the capability-first check in three steps with a record."
 version: 1.0.0
 tags: [discipline, capability]
 ---
 
-# capability-first — 能力首查
+# capability-first — Capability-First Check
 
-> 操作层入口。设计理由见 cog-blueprint 仓库 `docs/04-capability.md` §4。
+English | [中文](SKILL.zh.md)
+
+> Operational entry point. For design rationale see `docs/04-capability.md` §4 in the cog-blueprint repo.
 
 ## When to Use
 
-- 任务类型第一次做，不确定怎么做。
-- 可能要造轮子：写脚本、搭流程、接外部服务。
-- 不知道该用什么工具去完成任务。
-- 豁免：已有 skill 明确覆盖的任务。加载它执行本身就是首查命中，不用另记。
+- The task type is new and you are unsure how to do it.
+- You may be reinventing the wheel: writing a script, building a flow, integrating an external service.
+- You do not know which tool to use for the task.
+- Exemption: tasks already explicitly covered by an existing skill. Loading and running that skill is itself a capability-first hit; no separate record needed.
 
-## 规则与步骤
+## Rules and Steps
 
-顺序固定，三步不得跳步：
+Fixed order; none of the three steps may be skipped:
 
-1. **本地查**。扫全部 skill 的名字和描述；查本会话可用的 tool；查已接入的 MCP 工具；查能力登记表。命中就加载细看。
-2. **全网查**。搜索开源方案、官方工具、社区实践。选型偏好：官方、高星、近期维护。
-3. **自造**。前两步都没有，才自己写。动手前先记"已查无现成方案"。
+1. **Check locally**. Scan the names and descriptions of all skills; check tools available in this session; check connected MCP tools; check the capability registry. On a hit, load it and read it closely.
+2. **Search the web**. Search open-source solutions, official tools, community practice. Selection preference: official, high-star, recently maintained.
+3. **Build your own**. Only when the first two steps find nothing, write it yourself. Before starting, record "no existing solution found after searching".
 
-三步都要有实际动作。"扫了什么、看了什么"要能说出来。走过场不算首查。
+Each step must involve a real action. You must be able to say "what was scanned, what was read". Going through the motions is not capability-first.
 
-**自动触发**：命中任一即自动进入首查，不等主人吩咐。新类型工作出现的那一刻，首查已经开始。
+**Auto-trigger**: any hit starts the capability-first check automatically, without waiting for the owner's instruction. The check has begun the moment a new type of work appears.
 
-### 报告与选型（查完必须告知用户，不许闷头干）
+### Report and Selection (must inform the user after checking; no working in silence)
 
-1. 报现成方案清单（名称 + 版本 + 来源）。
-2. 报权衡：最前沿的 vs 最稳定的，差别在哪（查评价、查 issue、查维护活跃度）。
-3. 报推荐与理由；拿不准给两个选项让用户挑。用户拍板后再动手。
+1. Report the list of existing solutions (name + version + source).
+2. Report the trade-offs: cutting-edge vs most stable, and where they differ (check reviews, issues, maintenance activity).
+3. Report the recommendation and the reason; if unsure, give two options for the user to choose. Act only after the user decides.
 
-理由：查了不说是半成品；替用户拍板是越权。首查的存在意义就是帮用户少走弯路少踩坑。
+Rationale: checking without telling is half-finished work; deciding for the user oversteps authority. The point of the capability-first check is to help the user take fewer detours and avoid pitfalls.
 
-### 留痕（进决策日志）
+### Record (goes into the decision log)
 
 ```text
-[能力首查 · YYYY-MM-DD] 任务：<一句话>
- 本地：<扫了什么；命中/未命中>
- 全网：<查没查；有则写来源 + 版本>
- 结论：复用 <名称@版本> ｜ 自造（已查无现成方案）
+[capability-first · YYYY-MM-DD] Task: <one sentence>
+ Local: <what was scanned; hit / miss>
+ Web: <searched or not; if found, write source + version>
+ Conclusion: reuse <name@version> | build your own (no existing solution found after searching)
 ```
 
-- 找到现成的：记来源加版本，直接复用，不重复造。
-- 找不到的：必须记"已查无现成方案"，再动手。
-- 小任务在会话里记一行带过；重大任务必须落日志。
+- Found an existing one: record source plus version, reuse directly, do not rebuild.
+- Not found: must record "no existing solution found after searching" before starting.
+- Small tasks: note one line in the session. Major tasks: must write to the log.
 
-## 坑
+## Pitfalls
 
-- 不查本地就手写。本地往往已有覆盖。
-- 搜了一下没找到就造，且不记"已查无现成方案"。后人分不清"查过没有"和"没查"。
-- 找到了却不用，或复用不留版本。升级后行为变了没人知道。
-- 把"搜过"当"查过"。全网查要真看候选，不只看搜索结果标题。
+- Writing by hand without checking locally. Local coverage usually already exists.
+- Building after a quick search finds nothing, and not recording "no existing solution found after searching". Later readers cannot tell "searched" from "not searched".
+- Finding a solution but not using it, or reusing it without recording the version. After an upgrade changes behavior, nobody knows.
+- Treating "searched" as "checked". A web search means actually reading the candidates, not just reading result titles.

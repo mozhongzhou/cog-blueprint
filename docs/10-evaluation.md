@@ -1,47 +1,49 @@
-# 怎么验证它有没有用
+# How to Verify That It Is Useful
 
-> 诚实声明：本仓库只有结构验收（`docs/08-replication.md`），**没有有效性数据**。本文给一套自己能跑的最小自测协议。自证改善可以，别把结果当科学结论。
+English | [中文](zh/10-evaluation.md)
 
-## 一、两类判据，别混
+> Honest statement: this repo has only structural acceptance (`docs/08-replication.md`), **no effectiveness data**. This document gives a minimal self-test protocol you can run yourself. Self-reported improvement is fine; do not treat the results as scientific conclusions.
 
-- **结构验收**：系统有没有按架构转。十条，当场能打勾。
-- **效果验证**：用了以后是不是真的更好。看召回、看噪声、看跨会话记忆。要有探针集和前后对比。
+## 1. Two kinds of criteria, do not mix them
 
-结构全过不等于有效。两样都要测，分开记。
+- **Structural acceptance**: whether the system runs per the architecture. Ten items, checkable on the spot.
+- **Effectiveness validation**: whether it is really better after use. Look at recall, look at noise, look at cross-session memory. It needs a probe set and a before/after comparison.
 
-## 二、四个可测指标
+Passing all structural items does not equal being effective. Measure both, record them separately.
 
-都便宜，都能自己算。
+## 2. Four measurable metrics
 
-1. **召回命中率**：拿探针问题问系统，期望要点出现在召回结果里算命中。命中条数 ÷ 探针总数。
-2. **噪声率**：从被注入上下文的记忆里随机抽 K 条，逐条标"有用"或"噪声"。噪声条数 ÷ K。
-3. **跨会话连续性**：隔 3 天以上开新会话，问以前拍板的事。答对算记得。答对数 ÷ 探针数。
-4. **门控合规率**：抽查最近 N 条写入记忆，逐条对照写入前四问（`docs/03-memory-model.md` §5.3）。该写的算合规。合规数 ÷ N。
+All cheap, all computable yourself.
 
-## 三、最小自测步骤
+1. **Recall hit rate**: ask the system probe questions; if the expected key point appears in the recall results it counts as a hit. Hit count ÷ total probes.
+2. **Noise rate**: randomly draw K memories from those injected into context, label each "useful" or "noise". Noise count ÷ K.
+3. **Cross-session continuity**: open a new session 3 or more days later and ask about things decided earlier. A correct answer counts as remembering. Correct count ÷ probe count.
+4. **Gate compliance rate**: spot-check the most recent N written memories, each against the four questions before writing (`docs/03-memory-model.md` §5.3). Ones that should have been written count as compliant. Compliant count ÷ N.
 
-1. **建探针集。** 复制 `templates/eval-probes.template.md`，写 10–20 条。覆盖四类：事实、决策、偏好口径、反例（不该被记住的过程输出）。
-2. **写探针的规则。** 问法不照抄记忆或知识卡的原句；每条写清期望要点与判分口径。
-3. **跑基线。** 用当前系统（或新系统空库时）跑一遍，记四个数。
-4. **一次只改一个机制。** 例如只开写入门控，或只改引导词。
-5. **正常用 2–4 周。** 照常收尾写入，不额外造数据。
-6. **复测同一套探针。** 对照基线，把数字记进决策日志或你自建的记录文件。
-7. **写结论。** 一句话说改善，一句话说样本限制（几周、多少条探针、不能外推）。
+## 3. Minimal self-test steps
 
-## 四、局限（写进你的结论里）
+1. **Build a probe set.** Copy `templates/eval-probes.template.md`, write 10–20 items. Cover four types: facts, decisions, preference stances, counter-examples (process output that should not be remembered).
+2. **Rules for writing probes.** Do not copy the original wording of a memory or knowledge card in how you phrase the question; for each item state the expected key point and the scoring criterion.
+3. **Run a baseline.** Run the current system (or the new system while its store is empty) once and record the four numbers.
+4. **Change one mechanism at a time.** For example, only turn on the write gate, or only change the guiding prompt.
+5. **Use normally for 2–4 weeks.** Write at wrap-up as usual; do not manufacture data.
+6. **Re-test with the same probe set.** Compare against the baseline and record the numbers in the decision log or a record file of your own.
+7. **Write a conclusion.** One sentence on the improvement, one sentence on sample limits (how many weeks, how many probes, not generalizable).
 
-- 单人自测，无对照组。
-- 探针自己写，可能偏爱自己的判断。
-- 10–20 条只够看趋势，不够下统计结论。
-- 记忆效果随时间和领域变化；长期结论要按季度复测。
-- 底层记忆后端的 benchmark 测的是后端，不替代你的使用效果。
+## 4. Limitations (write them into your conclusion)
 
-## 五、什么情况说明没起作用
+- Single-person self-test, no control group.
+- You wrote the probes yourself; you may favor your own judgment.
+- 10–20 items is enough to see a trend, not enough for a statistical conclusion.
+- Memory effectiveness varies with time and domain; long-term conclusions need re-testing quarterly.
+- The benchmark of the underlying memory backend tests the backend; it does not replace your own results in use.
 
-- 门控开了，噪声率没降：检查引导词与四问是否真落地（`docs/03-memory-model.md` §5）。
-- 召回命中率长期低：查询没聚焦（`docs/03-memory-model.md` §9.2），或知识根本没入卡。
-- 跨会话连续性差：记忆后端没跑，或 bank 名与配置不一致（`docs/07-setup.md` 步骤 2）。
+## 5. What indicates it is not working
 
-## 六、把结果发出来
+- The gate is on and the noise rate did not drop: check whether the guiding prompt and the four questions are really in place (`docs/03-memory-model.md` §5).
+- Recall hit rate stays low for a long time: the query is not focused (`docs/03-memory-model.md` §9.2), or the knowledge never got into cards at all.
+- Cross-session continuity is poor: the memory backend is not running, or the bank name does not match the configuration (`docs/07-setup.md` step 2).
 
-欢迎把你的一次自测（四个数字、改了什么、局限）开 issue 贴出来。真实数据比 star 更能帮后来的人判断这套方法什么时候有用、什么时候没用。
+## 6. Share your results
+
+You are welcome to open an issue and post one of your self-tests (the four numbers, what you changed, the limitations). Real data helps later readers judge when this method is useful and when it is not more than stars do.

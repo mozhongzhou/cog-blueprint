@@ -1,0 +1,15 @@
+{
+  "_comment": "织笔案例：bank 引导词实装版（虚构领域措辞）。对比 templates/config/hindsight-bank-template.json 的通用版，看'按领域改写'改了什么。",
+  "version": "1",
+  "bank": {
+    "name": "zhibi-memory",
+    "retain_mission": "从写作对话中提取值得跨章节保留的事实。记：设定的拍板与改动（含旧设定的去向与理由）、人物小传与口径要点、伏笔的埋线与回收状态变化、写作用语口径、写作习惯的坑（现象→根因→修法）、章节里程碑、对作者的承诺。不记：织笔的选项菜单与进度汇报、设定卡正文（正文归知识库，这里只留指针）、未发表手稿原文、凭据、闲聊。形式：每条自足，带章节语境与时间锚；作者原话加引号保留；自创设定名与人名原样。",
+    "observations_mission": "只合成长期稳定的写作模式（如'作者改设定多半因为时间线'），不合成一次性事件。与旧观察冲突时显式标注取代关系。",
+    "reflect_mission": "区分事实与推断。标注所引记忆的时间与章节。查不到就说查不到，不编造没写过的情节。",
+    "max_observations_per_scope": 300,
+    "default_timezone": "Asia/Shanghai",
+    "retain_extraction_mode": "concise"
+  },
+  "mental_models": [],
+  "directives": []
+}

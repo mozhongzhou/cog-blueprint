@@ -45,7 +45,7 @@
 - `templates/SOUL.sample.md` — 填好的虚构样例（看"填完长什么样"）
 - `templates/config/` — 配置成品：config.yaml、Hindsight 配置与 bank 模板（复制-填空-启动）
 - `skills/` — 起步技能包：4 个纪律 skill（记忆门控、能力首查、文档先行、蜂群派工），拷进 profile 即装
-- `examples/zhibi/` — **完整模板案例**（虚构实例）：三问→域枚举→卡型→示例卡→记忆引导词→决策留痕→任务契约→验收记录，全链条贯通
+- `examples/` — **两个完整案例**：`zhibi/`（虚构实例，看跨领域怎么改）与 `real-cog/`（真实参考实例脱敏版，看原始出处长什么样）。每个都是三问→域枚举→卡型→示例卡→记忆引导词→决策留痕→任务契约→验收记录全链条贯通
 - `scripts/privacy_scan.py` — 隐私发布门禁（公开版，不含私人词表）
 - `diagram/` — 可点击展开的交互式架构图
 

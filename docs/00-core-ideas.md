@@ -107,4 +107,6 @@
 - 文档治理：`06-governance.md`
 - 配置手册：`07-setup.md`
 - 验收清单：`08-replication.md`
+- 换框架落地：`09-portability.md`
+- 效果自测：`10-evaluation.md`
 - 开工协议：仓库根 `AGENT.md`

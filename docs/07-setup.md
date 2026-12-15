@@ -355,3 +355,11 @@ HERMES_HOME=~/cog hermes memory status
 - `docs/03-memory-model.md`：写入纪律与判别规则。配好之后按它用。
 - `docs/04-capability.md`：能力层治理。
 - `docs/06-governance.md`：规则怎么改、决策怎么留痕。
+
+## 组件版本锚（写作时实测）
+
+配置键与接口会随上游升级变化。本手册的操作细节锚定到写作时的版本（2026-12）；升级后以各项目官方文档为准，发现文档漂移欢迎提 issue。
+
+- Hermes Agent：v1.0.0（2026.9.24）
+- Hindsight：API v1.3.2（镜像 `images.hindsight.ai/hindsight`）
+- Obsidian：现行版本即可（只用 markdown、双链、自带关系图与模板插件）
